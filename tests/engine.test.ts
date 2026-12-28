@@ -3,7 +3,7 @@ import { addDays, koreanDay, weekStart } from '../src/engine/clock'
 import { answerOffer, applyFirstTry, newLevel } from '../src/engine/difficulty'
 import { TUNE_NAMES, mix, tuneNotes, tuneSeconds } from '../src/engine/tunes'
 import { DOUBLES, GROUPS } from '../src/games/data/groups'
-import { GROUP_LEVELS, makeGroup, ways } from '../src/games/group'
+import { GROUP_LEVELS, makeGroup } from '../src/games/group'
 import { PROVERBS } from '../src/games/data/proverbs'
 import { LONG_WORDS, SHORT_WORDS } from '../src/games/data/words'
 import { INITIAL_LEVELS, initials, makeInitial } from '../src/games/initials'
@@ -224,13 +224,15 @@ describe('초성 낱말', () => {
 describe('끼리끼리 묶기', () => {
   it('묶음마다 낱말이 넉넉하고 겹치지 않는다', () => { expect(new Set(GROUPS.map(g => g.name)).size).toBe(GROUPS.length); GROUPS.forEach(g => { expect(new Set(g.words).size, g.name).toBe(g.words.length); expect(g.words.filter(w => w.length <= 3 && !DOUBLES.includes(w)).length, g.name).toBeGreaterThanOrEqual(4) }) })
   it('두 곳에 맞는 낱말은 정해 둔 것뿐이다', () => expect([...DOUBLES].sort()).toEqual(['눈', '대구', '배', '파리', '화성'].sort()))
-  it('모든 문제의 답이 하나뿐이다', () => GROUP_LEVELS.forEach(([count, size, close, trap], i) => { for (let s = 0; s < 400; s++) {
-    const p = makeGroup(i + 1, seeded(s)), g = p.groups.map(x => GROUPS.find(y => y.name === x.name)!)
-    expect(p.groups.length).toBe(count); expect(p.words.length).toBe(count * size); expect(new Set(p.words).size).toBe(count * size)
-    expect(ways(p.words, g, size)).toBe(1); p.groups.forEach((x, k) => x.words.forEach(w => expect(g[k]!.words).toContain(w)))
-    expect(p.words.some(w => g.filter(x => x.words.includes(w)).length > 1)).toBe(trap)
-    if (!close) expect(new Set(g.map(x => x.kind)).size).toBe(count)
-    const star = g.map(x => x.kind).filter(k => k.startsWith('*')); expect(new Set(star).size).toBe(star.length)
+  it('낱말마다 갈 곳이 하나이고, 묶음의 낱말 수가 서로 다르다', () => GROUP_LEVELS.forEach((l, i) => { for (let s = 0; s < 400; s++) {
+    const p = makeGroup(i + 1, seeded(s)), g = p.groups.map(x => GROUPS.find(y => y.name === x.name)!), fits = (w: string) => g.filter(x => x.words.includes(w)).length
+    expect(p.groups.length).toBe(l.groups); expect(new Set(p.words).size).toBe(l.words + l.extras); expect(p.extras!.length).toBe(l.extras)
+    p.groups.forEach((x, k) => { expect(x.words.length).toBeGreaterThanOrEqual(2); expect(x.words.length).toBeLessThanOrEqual(4); x.words.forEach(w => { expect(g[k]!.words).toContain(w); expect(fits(w), w).toBe(1) }) })
+    expect(new Set(p.groups.map(x => x.words.length)).size).toBeGreaterThan(1); p.extras!.forEach(w => expect(fits(w), w).toBe(0))
+    expect(l.groups - new Set(g.map(x => x.kind)).size).toBe(l.pairs)
+    // 답이 갈릴 수 있는 갈래(차림, 하늘)는 남는 낱말로도 함께 나오지 않는다
+    const stars = g.map(x => x.kind).filter(k => k.startsWith('*')); expect(new Set(stars).size).toBe(stars.length)
+    p.extras!.forEach(w => GROUPS.filter(x => x.words.includes(w)).forEach(x => expect(stars, w).not.toContain(x.kind)))
   } }))
 })
 describe('최근 문제 피하기', () => {
