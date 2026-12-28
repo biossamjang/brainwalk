@@ -3,8 +3,7 @@ import { useApp } from '../services/store'
 import { speak } from '../services/speech'
 import { PATHS } from '../services/assets'
 import { Picture } from '../components/ui'
-import { gameOf } from '../games/catalog'
-import { defOf } from '../games/registry'
+import { defOf, howOf, nameOf } from '../games/registry'
 
 export function Play() {
   const a = useApp(), [paused, setPaused] = useState(false)
@@ -15,17 +14,17 @@ export function Play() {
     document.addEventListener('visibilitychange', f)
     return () => document.removeEventListener('visibilitychange', f)
   }, [])
-  const how = s ? defOf(s.gameId).how : ''
+  const how = s ? howOf(s.gameId, s.gameMode) : ''
   useEffect(() => { if (a.intro) speak(how, sound) }, [a.intro, how, sound])
   if (!s) return null
-  const def = defOf(s.gameId), { run } = s, name = gameOf(s.gameId).name
+  const def = defOf(s.gameId), { run } = s, name = nameOf(s.gameId, s.gameMode)
   const tail = s.mode === 'practice' ? ' 연습' : s.mode === 'free' ? ' 자유' : ''
   const last = s.question + 1 >= s.total
   return <>
     <header className="playbar"><h1>{name}{tail}</h1>{!a.intro && !paused && <button onClick={() => setPaused(true)}>일시정지</button>}<button onClick={() => void a.leave()}>나가기</button></header>
     <main>
       {a.intro ? <>
-        <div className="guide"><Picture path={PATHS.sandeul('default')} /><p>{def.how}</p></div>
+        <div className="guide"><Picture path={PATHS.sandeul('default')} /><p>{how}</p></div>
         <p>{s.mode === 'practice' ? '연습 한 문제예요. 틀려도 괜찮아요.' : `${s.total}문제 · ${run.level}단계`}</p>
         <button className="primary" onClick={a.begin}>시작하기</button>
       </> : paused ? <div className="paused"><h2>잠시 멈췄어요</h2><p>{s.mode === 'day' ? '여기까지 한 내용은 이 기기에 저장돼 있어요.' : '준비되면 이어서 하세요.'}</p><button className="primary" onClick={() => setPaused(false)}>이어서 하기</button></div> : <>

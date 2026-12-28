@@ -2,12 +2,17 @@ import { useApp } from '../services/store'
 import { PATHS } from '../services/assets'
 import { Picture } from '../components/ui'
 import { gameOf } from '../games/catalog'
-import { PLAYABLE, maxLevelOf } from '../games/registry'
+import { PLAYABLE, maxLevelOf, modesOf, nameOf } from '../games/registry'
+import type { GameId } from '../types'
 export function Free() {
-  const { play, busy, freeLevels: levels } = useApp()
+  const { play, busy, freeLevels: levels, settings, change } = useApp(), favorites = settings?.favorites ?? []
+  const like = (g: GameId) => change({ favorites: favorites.includes(g) ? favorites.filter(x => x !== g) : [...favorites, g] })
   return <main><h1>자유 게임</h1><p>원하는 만큼 해 보세요. 거리와 난이도에는 영향을 주지 않아요.</p>
-    <ul className="free">{PLAYABLE.map(g => { const lv = levels[g] ?? 1, max = maxLevelOf(g), to = (n: number) => useApp.setState({ freeLevels: { ...levels, [g]: n } }); return <li key={g}>
-      <button className="game" disabled={busy} onClick={() => void play('free', g, lv)}><Picture path={PATHS.game(g)} /><b>{gameOf(g).name}</b></button>
-      <div className="stepper"><button aria-label={`${gameOf(g).name} 쉽게`} disabled={lv <= 1} onClick={() => to(lv - 1)}>−</button><span>{lv}단계</span><button aria-label={`${gameOf(g).name} 어렵게`} disabled={lv >= max} onClick={() => to(lv + 1)}>+</button></div>
-    </li> })}</ul></main>
+    <ul className="free">{PLAYABLE.map(g => <li key={g}>
+      {modesOf(g).map(m => { const k = g + m, name = nameOf(g, m), max = maxLevelOf(g), lv = Math.min(levels[k] ?? 1, max), to = (n: number) => useApp.setState({ freeLevels: { ...levels, [k]: n } }); return <div key={m} className="entry">
+        <button className="game" disabled={busy} onClick={() => void play('free', g, lv, m)}><Picture path={PATHS.game(g)} /><b>{name}</b></button>
+        <div className="stepper"><button aria-label={`${name} 쉽게`} disabled={lv <= 1} onClick={() => to(lv - 1)}>−</button><span>{lv}단계</span><button aria-label={`${name} 어렵게`} disabled={lv >= max} onClick={() => to(lv + 1)}>+</button></div>
+      </div> })}
+      <button className="like" aria-pressed={favorites.includes(g)} aria-label={`${gameOf(g).name} 좋아하는 게임`} onClick={() => like(g)}>{favorites.includes(g) ? '♥ 좋아하는 게임' : '♡ 좋아하는 게임으로'}</button>
+    </li>)}</ul><p className="note">좋아하는 게임은 오늘의 산책에 더 자주 나와요.</p></main>
 }

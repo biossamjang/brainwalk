@@ -16,12 +16,12 @@ interface App extends Partial<P.Snapshot> {
   retry?: () => void
   busy: boolean
   /** 자유 게임에서 고른 단계. 앱을 닫을 때까지 기억한다. */
-  freeLevels: Partial<Record<GameId, number>>
+  freeLevels: Record<string, number>
   updateApp?: () => void
   load(): Promise<void>
   go(p: Page): void
   walk(): Promise<void>
-  play(mode: PlayMode, gameId: GameId, level?: number): Promise<void>
+  play(mode: PlayMode, gameId: GameId, level?: number, gameMode?: string): Promise<void>
   begin(): void
   setView(view: unknown): void
   submit(ok: boolean, view: unknown, finished?: boolean): void
@@ -59,7 +59,7 @@ export const useApp = create<App>((set, get) => {
       if (next) await get().play('day', next)
       else get().go('home')
     },
-    play: async (mode, gameId, level) => safely(async () => { const session = await P.newSession(get().settings!.userId, mode, gameId, level); await P.saveSession(session); scrollTo(0, 0); return { session, page: 'play', intro: true, outcome: undefined } }),
+    play: async (mode, gameId, level, gameMode) => safely(async () => { const session = await P.newSession(get().settings!.userId, mode, gameId, level, gameMode); await P.saveSession(session); scrollTo(0, 0); return { session, page: 'play', intro: true, outcome: undefined } }),
     begin: () => { startedAt = Date.now(); set({ intro: false }) },
     setView: view => keep(run({ view })),
     submit: (ok, view, finished = false) => void safely(async () => {
@@ -81,14 +81,14 @@ export const useApp = create<App>((set, get) => {
     }),
     again: () => { const s = get().session!; keep(run({ phase: 'play', view: defOf(s.gameId).retry(s.run.problem) })) },
     giveUp: () => keep(run({ phase: 'solution' })),
-    remake: () => { const s = get().session!, r = P.newRun(s.gameId, s.run.level); keep(run({ problem: r.problem, view: r.view })) },
+    remake: () => { const s = get().session!, r = P.newRun(s.gameId, s.run.level, s.gameMode); keep(run({ problem: r.problem, view: r.view })) },
     next: accept => void safely(async () => {
       const s = get().session!
       if (s.run.phase === 'play' || s.run.phase === 'hint') return
       if (accept !== undefined) await P.replyOffer(s, accept)
       if (s.question + 1 < s.total) {
-        const level = s.mode === 'day' ? await P.levelOf(s.userId, s.gameId) : s.run.level
-        const session: Session = { ...s, question: s.question + 1, run: P.newRun(s.gameId, level) }
+        const level = s.mode === 'day' ? await P.levelOf(s.userId, s.gameId, s.gameMode) : s.run.level
+        const session: Session = { ...s, question: s.question + 1, run: P.newRun(s.gameId, level, s.gameMode) }
         await P.saveSession(session); startedAt = Date.now(); scrollTo(0, 0)
         return { session }
       }

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Countdown } from '../../components/ui'
 import { Goods, faceName } from '../../components/Goods'
+import { useApp } from '../../services/store'
 import { isGoodCards, makeCards, type CardProblem } from '../cards'
 import type { GameDef, ViewProps } from '../registry'
 
@@ -9,6 +10,8 @@ const begin = (): S => ({ stage: 'look', open: [], found: [], turns: 0 })
 
 function View({ problem: p, state: s, phase, paused, noTimeLimit, set, submit, say }: ViewProps<CardProblem, S>) {
   const live = useRef({ s, set }); live.current = { s, set }
+  // 주간 7종 미션을 마칠 때마다 뒷면 무늬가 하나씩 바뀐다
+  const back = useApp(a => (a.rewards ?? []).filter(r => r.type === 'weekVariety').length % 4)
   const miss = phase === 'play' && s.open.length === 2
   useEffect(() => {
     if (!miss || paused) return
@@ -32,7 +35,7 @@ function View({ problem: p, state: s, phase, paused, noTimeLimit, set, submit, s
     {phase === 'play' && <p className="ask" aria-live="polite">{looking ? '카드를 잠깐 봐 두세요.' : s.open.length === 1 ? `${faceName(p.deck[s.open[0]!]!)}의 짝을 찾으세요.` : miss ? '다른 그림이에요. 이어서 찾아보세요.' : `같은 그림 두 장을 찾으세요. ${s.found.length / 2}/${p.pairs}쌍`}</p>}
     <div className="cards" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>{p.deck.map((f, i) => {
       const found = s.found.includes(i), up = all || found || s.open.includes(i)
-      return <button key={i} className={`${up ? 'up' : ''} ${found ? 'found' : ''}`} disabled={all || found} onClick={() => flip(i)} aria-label={up ? `${i + 1}번 카드, ${faceName(f)}${found ? ', 찾음' : ''}` : `${i + 1}번 카드, 뒤집혀 있음`}>{up ? <Goods face={f} /> : <span aria-hidden="true">?</span>}</button>
+      return <button key={i} className={`${up ? 'up' : `back${back}`} ${found ? 'found' : ''}`} disabled={all || found} onClick={() => flip(i)} aria-label={up ? `${i + 1}번 카드, ${faceName(f)}${found ? ', 찾음' : ''}` : `${i + 1}번 카드, 뒤집혀 있음`}>{up ? <Goods face={f} /> : <span aria-hidden="true">?</span>}</button>
     })}</div>
     {phase === 'play' && looking && <>{!noTimeLimit && <Countdown ms={p.previewMs} running={!paused} onDone={go} id={p.deck.join()} />}<button className="primary" onClick={go}>다 봤어요</button></>}
   </>
