@@ -40,7 +40,7 @@ function View({ problem: p, state: s, phase, set, submit }: ViewProps<WaterProbl
   const stuck = play && !moves(s.now).length, cols = n <= 5 ? n : Math.ceil(n / 2)
   return <>
     {play && <p className="ask small" aria-live="polite">{stuck ? '더 옮길 곳이 없어요. 되돌리거나 한 수를 보세요.' : s.note || (s.picked >= 0 ? '부을 병을 누르세요.' : '옮길 물이 있는 병을 누르세요.')}</p>}
-    <div className="bottles" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 64px))` }}>{s.now.map((b, i) => {
+    <div className={`bottles ${n > 5 ? 'rows' : ''}`} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 64px))` }}>{s.now.map((b, i) => {
       const done = full(b), can = s.picked >= 0 && amount(s.now, [s.picked, i]) > 0, fresh = last.current?.[1] === i ? b.length - (s.past.at(-1)?.[i]?.length ?? b.length) : 0
       const names = [...b].reverse().map(c => INKS[c]![0].split(' ')[0]).join(', ')
       return <button key={i} className={`bottle ${s.picked === i ? 'up' : ''} ${can ? 'can' : ''} ${done ? 'full' : ''}`} disabled={!play || (done && s.picked < 0)} aria-pressed={s.picked === i} onClick={() => tap(i)}
