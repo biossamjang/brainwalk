@@ -1,0 +1,60 @@
+import { useEffect, useRef } from 'react'
+import { Countdown } from '../../components/ui'
+import { FLAG_LEVELS, START, afterCommand, isGoodFlags, makeFlags, needed, press, type Act, type FlagProblem, type Flags, type Side } from '../flags'
+import type { GameDef, ViewProps } from '../registry'
+
+interface S { stage: 'ready' | 'go' | 'told'; at: number; done: Side[]; marks: boolean[]; flags: Flags; slow: boolean }
+const begin = (slow: boolean): S => ({ stage: 'ready', at: 0, done: [], marks: [], flags: START, slow })
+const NAME = { blue: '청기', white: '백기' }
+const Flag = ({ side, act }: { side: Side; act: Act }) => <svg className={`flag ${act}`} viewBox="0 0 120 130" role="img" aria-label={`${NAME[side]} ${act === 'up' ? '올라감' : '내려감'}`}>
+  <path d="M24 6v120" stroke="#8a5a24" strokeWidth="7" strokeLinecap="round" />
+  <g className="cloth"><path d="M27 8h84v52H27z" fill={side === 'blue' ? '#2b62a8' : '#fff'} stroke="#26332b" strokeWidth="3" />
+    {side === 'blue' ? <path d="M34 50q9-9 18 0t18 0 18 0 17 0" stroke="#fff" strokeWidth="4" fill="none" /> : <path d="M34 50h70" stroke="#26332b" strokeWidth="4" strokeDasharray="8 6" />}
+    <text x="69" y="37" textAnchor="middle" fontSize="24" fontWeight="700" fill={side === 'blue' ? '#fff' : '#26332b'}>{NAME[side]}</text></g>
+</svg>
+/** 문제에 ‘내려’ 구령이 없으면 1단계다. 1단계는 구령마다 깃발을 내린다. */
+const resets = (p: FlagProblem) => !p.commands.some(c => c.act === 'down') && p.ms === FLAG_LEVELS[0]![3] * 1000
+
+function View({ problem: p, state: s, phase, paused, noTimeLimit, set, submit, say }: ViewProps<FlagProblem, S>) {
+  const c = p.commands[s.at]!, live = useRef({ s, set, submit, say }); live.current = { s, set, submit, say }
+  const cue = phase === 'play' && s.stage === 'go' ? s.at : -1
+  useEffect(() => { if (cue >= 0 && !paused) live.current.say(p.commands[cue]!.text) }, [cue, paused, p])
+  useEffect(() => {
+    if (phase !== 'play' || s.stage !== 'told' || paused) return
+    const t = setTimeout(() => {
+      const { s, set, submit } = live.current
+      if (s.at + 1 < p.commands.length) set({ ...s, stage: 'go', at: s.at + 1, done: [] })
+      else submit(isGoodFlags(s.marks), s)
+    }, s.marks.at(-1) ? 1100 : 2200)
+    return () => clearTimeout(t)
+  }, [phase, s.stage, s.at, paused, p])
+  if (phase !== 'play') return <ol className="calls">{p.commands.map((x, i) => <li key={i}><b>{x.text}</b><span>{x.not ? '그대로 두기' : '깃발 움직이기'}</span></li>)}</ol>
+  if (s.stage === 'ready') return <>
+    <p className="ask">구령 다섯 번이 나와요. 준비되면 누르세요.</p>
+    <div className="flags"><Flag side="blue" act="down" /><Flag side="white" act="down" /></div>
+    <button className="primary" onClick={() => set({ ...s, stage: 'go' })}>구령 시작</button>
+  </>
+  const act = (a: { side: Side; act: Act } | 'keep') => {
+    if (s.stage !== 'go') return
+    const r = press(c, s.done, a)
+    if (r === 'more' && a !== 'keep') return set({ ...s, done: [...s.done, a.side], flags: { ...s.flags, [a.side]: a.act } })
+    // 틀려도 다음 구령을 위해 깃발은 구령대로 놓는다
+    set({ ...s, stage: 'told', marks: [...s.marks, r === 'right'], flags: resets(p) ? { ...START, ...Object.fromEntries(needed(c).map(x => [x, c.act])) } : afterCommand(s.flags, c, false) })
+  }
+  const told = s.stage === 'told', ok = s.marks.at(-1)
+  const flags = resets(p) && !told && s.done.length === 0 ? START : s.flags
+  return <>
+    <p className={`call ${told ? (ok ? 'ok' : 'no') : ''}`} aria-live="assertive">{told ? (ok ? `맞아요! ${c.text}` : `구령은 “${c.text}”였어요`) : c.text}</p>
+    <div className="flags">{(['blue', 'white'] as Side[]).map(side => <div key={side}><Flag side={side} act={flags[side]} />
+      {(['up', 'down'] as Act[]).map(a => <button key={a} disabled={told} onClick={() => act({ side, act: a })}>{NAME[side]} {a === 'up' ? '올려 ▲' : '내려 ▼'}</button>)}</div>)}</div>
+    <button className="secondary" disabled={told} onClick={() => act('keep')}>그대로 두기</button>
+    {!noTimeLimit && <Countdown ms={s.slow ? p.ms * 1.5 : p.ms} running={!paused && !told} onDone={() => act('keep')} id={`${s.at}-${s.slow}`} />}
+    <p className="note">구령 {s.at + 1}/5</p>
+  </>
+}
+export const flagGame: GameDef<FlagProblem, S> = {
+  how: '구령을 보고 들으며 청기와 백기를 움직이세요. ‘하지 마’ 구령에는 그대로 두면 돼요.',
+  make: makeFlags, start: () => begin(false), retry: () => begin(true),
+  hint: () => '헷갈리기 쉬워요. 이번에는 조금 더 천천히 해 봐요.',
+  solution: () => '이런 구령이었어요. 함께 읽어 보세요.', View,
+}

@@ -1,0 +1,19 @@
+/* docs/DESIGN_SYSTEM.md 1장의 값이다. 문서와 함께 고친다. */
+:root {
+  --bw-paper: #fffdf5;
+  --bw-ink: #26332b;
+  --bw-primary: #28754f;
+  --bw-soft: #e5f3e8;
+  --bw-reward: #f6c85f;
+  --bw-error: #9b3026;
+  --bw-focus: #184b91;
+  --bw-target: 56px;
+  --bw-radius: 16px;
+  --bw-gap: 12px;
+  --bw-gutter: 16px;
+  /* 문서에 없는 보조 값 */
+  --bw-line: #7c8a7f;
+  --bw-quiet: #4d5b52;
+  font-size: 16px;
+}
+:root.big { font-size: 20px; }

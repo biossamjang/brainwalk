@@ -1,0 +1,92 @@
+import 'fake-indexeddb/auto'
+import { expect, it } from 'vitest'
+import { addDays } from '../src/engine/clock'
+import { DAILY_MIN, DAILY_V01 } from '../src/games/catalog'
+import { openBrainwalk } from '../src/storage/db'
+import { exportBackup, parseBackup, restoreBackup } from '../src/storage/backup'
+import { completeSession, getOrCreatePlan, saveAnswer, visit } from '../src/storage/progress'
+import type { GameId, Session } from '../src/types'
+
+let n = 0
+const fresh = () => openBrainwalk('t' + n++)
+const s = (day: string, gameId: GameId, mode: Session['mode'] = 'day'): Session =>
+  ({ id: crypto.randomUUID(), userId: 'u', mode, gameId, gameMode: 'base', day, question: 3, total: 3, run: { level: 1, problem: null, view: null, phase: 'solved', tries: 0, offer: 'none' }, done: false, updatedAt: 0 })
+const km = async (db: Awaited<ReturnType<typeof fresh>>) => (await db.get('travel', 'u'))?.km ?? 0
+
+it('첫날 10km로 수원에 도착한다', async () => {
+  const db = await fresh(), d = '2027-01-04'
+  await getOrCreatePlan(db, 'u', d, () => DAILY_V01); await visit(db, 'u', d); await visit(db, 'u', d)
+  let last; for (const g of DAILY_V01) last = await completeSession(db, s(d, g))
+  expect(await km(db)).toBe(10)
+  expect(last!.map(r => r.type)).toEqual(['game', 'allFive', 'city'])
+})
+it('다시 하기, 동시 완료, 자유 게임으로 거리가 늘지 않는다', async () => {
+  const db = await fresh(), d = '2027-01-04'
+  await getOrCreatePlan(db, 'u', d, () => DAILY_V01)
+  await Promise.all([1, 2, 3, 4].map(() => completeSession(db, s(d, 'G01'))))
+  await completeSession(db, s(d, 'G01')); await completeSession(db, s(d, 'G02', 'free')); await completeSession(db, s(d, 'G07'))
+  expect(await km(db)).toBe(1)
+})
+it('주 5일째 60km, 6일째 70km로 대전에 도착한다', async () => {
+  const db = await fresh(), got: number[] = []
+  for (let i = 0; i < 7; i++) {
+    const d = addDays('2027-01-04', i)
+    await getOrCreatePlan(db, 'u', d, () => DAILY_V01); await visit(db, 'u', d)
+    for (const g of DAILY_V01) await completeSession(db, s(d, g))
+    got.push(await km(db))
+  }
+  expect(got).toEqual([10, 20, 30, 40, 60, 70, 80])
+  const w = (await db.getAll('rewards')).filter(r => r.type === 'weekDays').map(r => r.target)
+  expect(w.sort()).toEqual(['days3', 'days5', 'days7'])
+  expect(await db.get('rewards', ['u', 'city', 'round1', 'city_04'])).toBeTruthy()
+})
+it('주간 7종 미션', async () => {
+  const db = await fresh()
+  await getOrCreatePlan(db, 'u', '2027-01-04', () => DAILY_MIN.slice(0, 5)); await getOrCreatePlan(db, 'u', '2027-01-05', () => DAILY_MIN.slice(2))
+  for (const g of DAILY_MIN.slice(0, 5)) await completeSession(db, s('2027-01-04', g))
+  for (const g of DAILY_MIN.slice(5)) await completeSession(db, s('2027-01-05', g))
+  expect((await db.getAll('rewards')).filter(r => r.type === 'weekVariety').length).toBe(1)
+})
+it('하루 계획은 동시에 만들어도 하나다', async () => {
+  const db = await fresh()
+  const p = await Promise.all([getOrCreatePlan(db, 'u', 'd', () => ['G01']), getOrCreatePlan(db, 'u', 'd', () => ['G02'])])
+  expect(p[0].games).toEqual(p[1].games)
+})
+it('저장이 실패하면 판, 보상, 거리가 모두 되돌아간다', async () => {
+  const db = await fresh(), d = '2027-01-04'
+  await getOrCreatePlan(db, 'u', d, () => DAILY_V01)
+  const add = IDBObjectStore.prototype.put
+  IDBObjectStore.prototype.put = function (v, k) { if (this.name === 'travel') throw new Error('저장 공간 부족'); return add.call(this, v, k!) }
+  await expect(completeSession(db, s(d, 'G01'))).rejects.toThrow(); IDBObjectStore.prototype.put = add
+  expect(await db.count('rewards')).toBe(0); expect(await db.count('sessions')).toBe(0); expect(await km(db)).toBe(0)
+})
+const answer = (x: Session, question: number, ok: boolean) => ({ sessionId: x.id, question, userId: 'u', day: x.day, gameId: x.gameId, gameMode: 'base', mode: x.mode, level: 1, firstTryCorrect: ok, hintUsed: !ok, ms: 1 })
+it('같은 문제를 두 번 저장해도 난이도에는 한 번만 반영한다', async () => {
+  const db = await fresh(), x = s('2027-01-04', 'G01')
+  await Promise.all([saveAnswer(db, x, answer(x, 0, false), 10, false), saveAnswer(db, x, answer(x, 0, false), 10, false)])
+  expect((await db.get('levels', ['u', 'G01', 'base']))!.wrongStreak).toBe(1)
+})
+it('가장 높은 단계에서는 승급을 묻지 않는다', async () => {
+  const db = await fresh(), x = s('2027-01-04', 'G02'), h = []
+  for (let q = 0; q < 5; q++) h.push(await saveAnswer(db, x, answer(x, q, true), 1, false))
+  expect(h).toEqual(Array(5).fill('none'))
+})
+it('백업을 새 기기에 복원하면 같고, 두 번 불러와도 거리가 늘지 않는다', async () => {
+  const a = await fresh(), d = '2027-01-04'
+  await a.put('settings', { userId: 'u', bigText: true, sound: false, noTimeLimit: false, fixLevel: false, favorites: [], practiced: true })
+  await getOrCreatePlan(a, 'u', d, () => DAILY_V01); await visit(a, 'u', d)
+  for (const g of DAILY_V01) await completeSession(a, s(d, g))
+  const file = JSON.stringify(await exportBackup(a, 'u')), b = await fresh()
+  await visit(b, 'other', d)
+  await restoreBackup(b, parseBackup(file)); await restoreBackup(b, parseBackup(file))
+  expect((await exportBackup(b, 'u')).data).toEqual((await exportBackup(a, 'u')).data)
+  expect(await completeSession(b, s(d, 'G01'))).toEqual([])
+})
+it('잘못된 백업은 거절한다', async () => {
+  const db = await fresh()
+  await db.put('settings', { userId: 'u', bigText: false, sound: false, noTimeLimit: false, fixLevel: false, favorites: [], practiced: true })
+  await visit(db, 'u', '2027-01-04')
+  const good = await exportBackup(db, 'u'), bad = (f: (b: any) => void) => { const c = structuredClone(good); f(c); return () => parseBackup(JSON.stringify(c)) }
+  expect(() => parseBackup('{')).toThrow(); expect(bad(b => { b.version = 99 })).toThrow('새로운 버전'); expect(bad(b => { b.data.travel[0].km = 999 })).toThrow('거리')
+  expect(bad(b => { delete b.data.results })).toThrow(); expect(bad(b => { b.data.rewards[0].userId = 'x' })).toThrow(); expect(bad(() => {})).not.toThrow()
+})
