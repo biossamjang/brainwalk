@@ -7,10 +7,20 @@ interface S { stage: 'ready' | 'go' | 'told'; at: number; done: Side[]; marks: b
 const begin = (slow: boolean): S => ({ stage: 'ready', at: 0, done: [], marks: [], flags: START, slow })
 const NAME = { blue: '청기', white: '백기' }
 const Flag = ({ side, act }: { side: Side; act: Act }) => <svg className={`flag ${act}`} viewBox="0 0 120 130" role="img" aria-label={`${NAME[side]} ${act === 'up' ? '올라감' : '내려감'}`}>
-  <path d="M24 6v120" stroke="#8a5a24" strokeWidth="7" strokeLinecap="round" />
-  <g className="cloth"><path d="M27 8h84v52H27z" fill={side === 'blue' ? '#2b62a8' : '#fff'} stroke="#26332b" strokeWidth="3" />
-    {side === 'blue' ? <path d="M34 50q9-9 18 0t18 0 18 0 17 0" stroke="#fff" strokeWidth="4" fill="none" /> : <path d="M34 50h70" stroke="#26332b" strokeWidth="4" strokeDasharray="8 6" />}
-    <text x="69" y="37" textAnchor="middle" fontSize="24" fontWeight="700" fill={side === 'blue' ? '#fff' : '#26332b'}>{NAME[side]}</text></g>
+  <path d="M16 7v118" stroke="#704220" strokeWidth="8" strokeLinecap="round" />
+  <path d="M15 8v116" stroke="#cc8d47" strokeWidth="3" strokeLinecap="round" />
+  <circle cx="16" cy="7" r="5.5" fill="#ffca51" stroke="#704220" strokeWidth="2" />
+  <g className="cloth" strokeLinejoin="round">
+    <path d="M20 14 Q43 -2 68 11 T115 10 Q102 36 114 60 Q94 74 68 61 T20 64 Z"
+      fill={side === 'blue' ? '#1759bd' : '#fff'} stroke="#192f52" strokeWidth="3" />
+    <path d="M23 16 Q42 2 64 12 Q42 7 23 26Z" fill={side === 'blue' ? '#529eff' : '#e0e9f6'} />
+    <path d="M109 22 Q99 37 94 61 Q101 56 110 58 Q102 43 109 22Z" fill={side === 'blue' ? '#103f91' : '#c4d3e7'} />
+    <text x="65" y="39" textAnchor="middle" fontSize="24" fontWeight="700"
+      fill={side === 'blue' ? '#fff' : '#192f52'}>{NAME[side]}</text>
+    {side === 'blue'
+      ? <path d="M35 48q7-6 14 0t14 0 14 0 14 0" stroke="#fff" strokeWidth="3.5" fill="none" />
+      : <path d="M35 48h56" stroke="#192f52" strokeWidth="3.5" strokeDasharray="8 4" />}
+  </g>
 </svg>
 /** 문제에 ‘내려’ 구령이 없으면 1단계다. 1단계는 구령마다 깃발을 내린다. */
 const resets = (p: FlagProblem) => !p.commands.some(c => c.act === 'down') && p.ms === FLAG_LEVELS[0]![3] * 1000
