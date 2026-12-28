@@ -30,7 +30,7 @@ function View({ problem: p, state: s, phase, paused, noTimeLimit, set, submit, s
   }, [phase, s.stage, s.at, paused, p])
   if (phase !== 'play') return <ol className="calls">{p.commands.map((x, i) => <li key={i}><b>{x.text}</b><span>{x.not ? '그대로 두기' : '깃발 움직이기'}</span></li>)}</ol>
   if (s.stage === 'ready') return <>
-    <p className="ask">구령 다섯 번이 나와요. 준비되면 누르세요.</p>
+    <p className="ask">깃발을 누르면 올라가고, 다시 누르면 내려가요. 구령은 다섯 번 나와요.</p>
     <div className="flags"><Flag side="blue" act="down" /><Flag side="white" act="down" /></div>
     <button className="primary" onClick={() => set({ ...s, stage: 'go' })}>구령 시작</button>
   </>
@@ -45,15 +45,18 @@ function View({ problem: p, state: s, phase, paused, noTimeLimit, set, submit, s
   const flags = resets(p) && !told && s.done.length === 0 ? START : s.flags
   return <>
     <p className={`call ${told ? (ok ? 'ok' : 'no') : ''}`} aria-live="assertive">{told ? (ok ? `맞아요! ${c.text}` : `구령은 “${c.text}”였어요`) : c.text}</p>
-    <div className="flags">{(['blue', 'white'] as Side[]).map(side => <div key={side}><Flag side={side} act={flags[side]} />
-      {(['up', 'down'] as Act[]).map(a => <button key={a} disabled={told} onClick={() => act({ side, act: a })}>{NAME[side]} {a === 'up' ? '올려 ▲' : '내려 ▼'}</button>)}</div>)}</div>
+    <div className="flags">{(['blue', 'white'] as Side[]).map(side => {
+      // 누를 때마다 올라감과 내려감이 바뀐다. 두 깃발 구령에서 이미 움직인 깃발은 다시 눌러도 틀리지 않는다.
+      const next: Act = flags[side] === 'up' ? 'down' : 'up'
+      return <button key={side} disabled={told || s.done.includes(side)} onClick={() => act({ side, act: next })} aria-label={`${NAME[side]} ${next === 'up' ? '올리기' : '내리기'}`}><Flag side={side} act={flags[side]} /></button>
+    })}</div>
     <button className="secondary" disabled={told} onClick={() => act('keep')}>그대로 두기</button>
     {!noTimeLimit && <Countdown ms={s.slow ? p.ms * 1.5 : p.ms} running={!paused && !told} onDone={() => act('keep')} id={`${s.at}-${s.slow}`} />}
     <p className="note">구령 {s.at + 1}/5</p>
   </>
 }
 export const flagGame: GameDef<FlagProblem, S> = {
-  how: '구령을 보고 들으며 청기와 백기를 움직이세요. ‘하지 마’ 구령에는 그대로 두면 돼요.',
+  how: '구령에 맞는 깃발 그림을 누르세요. 누를 때마다 올라가고 내려가요. ‘하지 마’ 구령에는 그대로 두면 돼요.',
   make: makeFlags, start: () => begin(false), retry: () => begin(true),
   hint: () => '헷갈리기 쉬워요. 이번에는 조금 더 천천히 해 봐요.',
   solution: () => '이런 구령이었어요. 함께 읽어 보세요.', View,
