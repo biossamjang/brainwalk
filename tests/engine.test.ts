@@ -256,3 +256,7 @@ describe('색 물 나누기', () => {
   it('풀 수 없는 상태를 알아낸다', () => { expect(solve([[1, 2, 1, 2], [2, 1, 2, 1]])).toBeNull(); expect(solve([[1, 1, 1, 1], []])).toEqual([]) })
   it('일일 추천에는 나오지 않는다', () => expect(DAILY_V10).not.toContain('G10'))
 })
+it('일요일에 고른 두 게임이 맨 앞에 오고 다섯 종이 겹치지 않는다', () => { for (let i = 0; i < 100; i++) {
+  const p = makeDailyPlan('2027-01-03', DAILY_V10, { favorites: ['G13'], wrongRate: { G05: .5 }, lastPlayed: { G01: '2026-12-20' } }, seeded(i), ['G09', 'G13'])
+  expect(p.slice(0, 2)).toEqual(['G09', 'G13']); expect(new Set(p).size).toBe(5)
+} })

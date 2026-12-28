@@ -32,6 +32,8 @@ interface App extends Partial<P.Snapshot> {
   next(accept?: boolean): void
   leave(): Promise<void>
   change(s: Partial<Settings>): void
+  /** 일요일에 게임 두 가지를 고른다 */
+  pick(two: GameId[]): void
 }
 let startedAt = 0
 export const useApp = create<App>((set, get) => {
@@ -103,6 +105,7 @@ export const useApp = create<App>((set, get) => {
       return { ...snap, resume: snap.resume, session: undefined, page: 'result', outcome: { session: s, rewards, km: snap.km } }
     }),
     leave: async () => { const s = get().session; get().go(s?.mode === 'free' ? 'free' : 'home') },
+    pick: two => void safely(() => P.pickSunday(get().settings!, two)),
     change: patch => void safely(async () => { const settings = { ...get().settings!, ...patch }; await P.saveSettings(settings); return { settings } }),
   }
 })

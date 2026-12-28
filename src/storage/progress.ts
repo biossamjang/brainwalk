@@ -13,6 +13,16 @@ export async function getOrCreatePlan(db: DB, userId: string, day: Day, make: ()
   return plan
 }
 
+/** 일요일에 고른 두 게임으로 오늘의 목록을 바꾼다. 다른 탭에서라도 이미 시작했으면 바꾸지 않고 지금 목록을 돌려준다. */
+export async function repickPlan(db: DB, userId: string, day: Day, picked: GameId[], games: GameId[]): Promise<DailyPlan | undefined> {
+  const tx = db.transaction(['dailyPlan', 'sessions', 'rewards'], 'readwrite'), plans = tx.objectStore('dailyPlan')
+  const begun = (await tx.objectStore('sessions').getAll()).some(s => s.mode === 'day' && s.day === day) || (await tx.objectStore('rewards').getAll()).some(r => r.type === 'game' && r.period === day)
+  if (!begun) await plans.put({ userId, day, games, picked })
+  const plan = await plans.get([userId, day])
+  await tx.done
+  return plan
+}
+
 /** 실패하면 트랜잭션 전체를 취소하고 오류를 알린다. */
 async function whole<T>(tx: { abort(): void; done: Promise<void> }, work: () => Promise<T>): Promise<T> {
   try { const v = await work(); await tx.done; return v }

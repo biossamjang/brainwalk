@@ -4,7 +4,7 @@ IndexedDB `brainwalk`, 버전 1. 기획안 09장의 저장소에 현재 단계�
 
 | 저장소 | 키 | 내용 |
 |---|---|---|
-| `dailyPlan` | `[userId, day]` | 그날의 게임 5개와 순서 |
+| `dailyPlan` | `[userId, day]` | 그날의 게임 5개와 순서. 일요일에 직접 골랐으면 `picked`에 그 두 게임 |
 | `sessions` | `id` | 하고 있는 판. 문제와 조작 상태를 통째로 저장해 이어하기에 쓴다 |
 | `results` | `[sessionId, question]` | 문제별 첫 시도 결과 |
 | `rewards` | `[userId, type, period, target]` | 보상 장부 |

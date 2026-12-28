@@ -1,11 +1,11 @@
-import { addDays, koreanDay } from '../engine/clock'
+import { addDays, koreanDay, weekday } from '../engine/clock'
 import { makeDailyPlan, type History } from '../engine/dailyPlan'
 import { newLevel, answerOffer } from '../engine/difficulty'
 import { DAILY_V10, gameOf } from '../games/catalog'
 import { unseen } from './recent'
 import { defOf, maxLevelOf, modesOf } from '../games/registry'
 import { openBrainwalk } from '../storage/db'
-import { completeSession, getOrCreatePlan, saveAnswer, visit } from '../storage/progress'
+import { completeSession, getOrCreatePlan, repickPlan, saveAnswer, visit } from '../storage/progress'
 import type { GameId, PlayMode, Result, Reward, Run, Session, Settings } from '../types'
 
 const defaults = (userId: string): Settings => ({ userId, bigText: false, sound: false, music: true, call: true, noTimeLimit: false, fixLevel: false, favorites: [], practiced: false })
@@ -24,6 +24,10 @@ export interface Snapshot {
   rewards: Reward[]; results: Result[]
   /** 오늘 하다 만 판 */
   resume?: Session
+  /** 일요일이고 아직 시작하지 않아 게임을 직접 고를 수 있는지 */
+  canPick: boolean
+  /** 일요일에 직접 고른 게임 */
+  picked?: GameId[]
 }
 /** 추천에 쓰는 기록: 최근 두 주의 오답률과 마지막으로 한 날 */
 export function historyOf(favorites: GameId[], results: Result[], rewards: Reward[]): History {
@@ -49,7 +53,15 @@ export async function loadSnapshot(): Promise<Snapshot> {
   const [rewards, results, sessions, travel] = await Promise.all([db.getAll('rewards'), db.getAll('results'), db.getAll('sessions'), db.get('travel', userId)])
   const done = rewards.filter(r => r.type === 'game' && r.period === day).map(r => r.target as GameId)
   const resume = sessions.filter(s => s.mode === 'day' && s.day === day && !s.done && !done.includes(s.gameId)).sort((a, b) => b.updatedAt - a.updatedAt)[0]
-  return { day, settings, games: plan.games, done, km: travel?.km ?? 0, rewards, results, resume }
+  const canPick = weekday(day) === 0 && settings.practiced && !done.length && !sessions.some(s => s.mode === 'day' && s.day === day)
+  return { day, settings, games: plan.games, done, km: travel?.km ?? 0, rewards, results, resume, canPick, picked: plan.picked }
+}
+/** 일요일에 고른 두 게임을 앞에 두고 나머지 셋은 평소처럼 추천한다. */
+export async function pickSunday(settings: Settings, two: GameId[]): Promise<Snapshot> {
+  const db = await database, day = today()
+  // 화면을 켜 둔 채 자정을 넘겼으면 새 날의 목록을 그대로 쓴다
+  if (weekday(day) === 0) await repickPlan(db, settings.userId, day, two, makeDailyPlan(day, DAILY_V10, historyOf(settings.favorites, await db.getAll('results'), await db.getAll('rewards')), Math.random, two))
+  return loadSnapshot()
 }
 export const newRun = (gameId: GameId, level: number, gameMode: string): Run => {
   const def = defOf(gameId), problem = unseen(gameId, () => def.make(level, Math.random, gameMode), def.key)

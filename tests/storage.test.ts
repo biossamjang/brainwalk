@@ -6,7 +6,7 @@ import { maxLevelOf } from '../src/games/registry'
 import { DAILY_MIN, DAILY_V01 } from '../src/games/catalog'
 import { openBrainwalk } from '../src/storage/db'
 import { exportBackup, parseBackup, restoreBackup } from '../src/storage/backup'
-import { completeSession, getOrCreatePlan, saveAnswer, visit } from '../src/storage/progress'
+import { completeSession, getOrCreatePlan, repickPlan, saveAnswer, visit } from '../src/storage/progress'
 import type { GameId, Session } from '../src/types'
 
 let n = 0
@@ -117,4 +117,11 @@ it('1,200km를 채우면 서울 완주 보상을 한 번 받고, 거리는 계�
   await db.put('travel', { userId: 'u', round: 1, km: 1199 })
   expect((await visit(db, 'u', '2027-05-01')).at(-1)).toMatchObject({ type: 'city', target: 'city_01', item: '완주앨범' })
   expect((await visit(db, 'u', '2027-05-02')).map(r => r.type)).toEqual(['visit']); expect(await km(db)).toBe(1201)
+})
+it('일요일 게임은 시작하기 전까지만 바꿀 수 있고, 백업에도 남는다', async () => {
+  const db = await fresh(), day = '2027-01-03', first = await getOrCreatePlan(db, 'u', day, () => DAILY_V01), mine: GameId[] = ['G07', 'G06', 'G01', 'G02', 'G03']
+  expect(first.picked).toBeUndefined()
+  expect(await repickPlan(db, 'u', day, ['G07', 'G06'], mine)).toEqual({ userId: 'u', day, games: mine, picked: ['G07', 'G06'] })
+  await db.put('sessions', s('2027-01-02', 'G01')); expect((await repickPlan(db, 'u', day, ['G01', 'G02'], DAILY_V01))!.picked).toEqual(['G01', 'G02']) // 어제 판은 상관없다
+  await db.put('sessions', s(day, 'G01')); expect((await repickPlan(db, 'u', day, ['G07', 'G06'], mine))!.games).toEqual(DAILY_V01)
 })
