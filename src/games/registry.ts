@@ -10,6 +10,8 @@ import { cardGame } from './views/CardView'
 import { flagGame } from './views/FlagView'
 import { glanceGame } from './views/GlanceView'
 import { sequenceGame } from './views/SequenceView'
+import { proverbGame } from './views/ProverbView'
+import { initialGame } from './views/InitialView'
 
 export interface ViewProps<P, S> {
   problem: P
@@ -35,6 +37,8 @@ export interface GameDef<P = any, S = any> {
   modes?: Record<string, string>
   how: string | ((mode: string) => string)
   make(level: number, r: Rng, mode: string): P
+  /** 정해 둔 문제 가운데서 내는 게임은 문제의 이름을 돌려준다. 최근에 낸 문제를 피하는 데 쓴다. */
+  key?(p: P): string
   start(p: P): S
   /** 힌트를 본 뒤 다시 풀 때의 상태 */
   retry(p: P): S
@@ -42,7 +46,7 @@ export interface GameDef<P = any, S = any> {
   solution(p: P): ReactNode
   View: ComponentType<ViewProps<P, S>>
 }
-const DEFS: Partial<Record<GameId, GameDef>> = { G01: pathGame, G02: shopGame, G03: changeGame, G04: cardGame, G05: flagGame, G06: glanceGame, G07: sequenceGame }
+const DEFS: Partial<Record<GameId, GameDef>> = { G01: pathGame, G02: shopGame, G03: changeGame, G04: cardGame, G05: flagGame, G06: glanceGame, G07: sequenceGame, G08: proverbGame, G09: initialGame }
 export const PLAYABLE = Object.keys(DEFS) as GameId[]
 export const defOf = (id: GameId): GameDef => DEFS[id]!
 export const modesOf = (id: GameId) => Object.keys(defOf(id).modes ?? { base: '' })
