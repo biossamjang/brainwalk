@@ -7,7 +7,7 @@ import { openBrainwalk } from '../storage/db'
 import { completeSession, getOrCreatePlan, saveAnswer, visit } from '../storage/progress'
 import type { GameId, PlayMode, Result, Reward, Run, Session, Settings } from '../types'
 
-const defaults = (userId: string): Settings => ({ userId, bigText: false, sound: false, noTimeLimit: false, fixLevel: false, favorites: [], practiced: false })
+const defaults = (userId: string): Settings => ({ userId, bigText: false, sound: false, music: true, call: true, noTimeLimit: false, fixLevel: false, favorites: [], practiced: false })
 export const database = openBrainwalk()
 export const QUESTIONS = 3
 /** crypto.randomUUID는 https에서만 된다. 같은 와이파이의 휴대폰으로 시험할 때를 위해 직접 만든다. */
@@ -38,6 +38,7 @@ export async function loadSnapshot(): Promise<Snapshot> {
   const tx = db.transaction('settings', 'readwrite')
   let settings = (await tx.store.getAll())[0]
   if (!settings) { settings = defaults(newId()); await tx.store.put(settings) }
+  else settings = { ...defaults(settings.userId), ...settings } // 새로 생긴 설정은 기본값으로 채운다
   await tx.done
   const { userId } = settings
   const history = historyOf(settings.favorites, await db.getAll('results'), await db.getAll('rewards'))

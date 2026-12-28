@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { addDays, koreanDay, weekStart } from '../src/engine/clock'
 import { answerOffer, applyFirstTry, newLevel } from '../src/engine/difficulty'
+import { TUNE_NAMES, mix, tuneNotes, tuneSeconds } from '../src/engine/tunes'
 import { makeDailyPlan } from '../src/engine/dailyPlan'
 import { seeded } from '../src/engine/random'
 import { LEGS, STOPS, TOTAL_KM, position, reached } from '../src/engine/travel'
@@ -163,4 +164,20 @@ describe('추천 기록', () => {
     // 수요일: 주제 후보가 G05, G06뿐이라 나머지 셋이 기록으로 정해진다
     for (let s = 0; s < 100; s++) expect(makeDailyPlan('2027-01-06', DAILY_MIN, { favorites: ['G04'], wrongRate: { G03: .8, G01: .2 }, lastPlayed: { G07: '2026-12-01', G02: '2027-01-05' } }, seeded(s)).slice(2)).toEqual(['G04', 'G03', 'G07'])
   })
+})
+describe('배경음악', () => {
+  it('마디마다 4박자가 맞고, 멜로디 음이 곡 안에 있다', () => TUNE_NAMES.forEach(n => {
+    const notes = tuneNotes(n), bar = tuneSeconds(n) / 16
+    for (let b = 0; b < 16; b++) {
+      const m = notes.filter(x => x.part === 'melody' && x.at >= b * bar - 1e-6 && x.at < (b + 1) * bar - 1e-6)
+      expect(m.length).toBeGreaterThan(0); m.forEach(x => expect(x.at + x.len).toBeLessThanOrEqual((b + 1) * bar + 1e-6))
+    }
+    notes.forEach(x => { expect(Number.isInteger(x.midi)).toBe(true); expect(x.midi).toBeGreaterThanOrEqual(43); expect(x.midi).toBeLessThanOrEqual(84) })
+    expect(Math.max(...notes.map(x => x.at))).toBeLessThan(tuneSeconds(n))
+  }))
+  it('소리가 찌그러지지 않고, 끝과 처음이 이어진다', async () => { for (const n of TUNE_NAMES) {
+    const x = await mix(n, 8000, async () => {})
+    expect(x.length).toBe(Math.round(tuneSeconds(n) * 8000)); expect(x.every(v => Math.abs(v) <= .81)).toBe(true)
+    expect(Math.abs(x[0]! - x.at(-1)!)).toBeLessThan(.15)
+  } })
 })

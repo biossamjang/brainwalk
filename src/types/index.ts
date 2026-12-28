@@ -46,5 +46,7 @@ export interface Reward {
 export interface Travel { userId: string; round: number; km: number }
 export interface Settings {
   userId: string; bigText: boolean; sound: boolean; noTimeLimit: boolean; fixLevel: boolean
+  /** 배경음악과 청기백기 구령. 0.4.0 전의 기록에는 없으며 그때는 켜진 것으로 본다. */
+  music: boolean; call: boolean
   favorites: GameId[]; practiced: boolean
 }

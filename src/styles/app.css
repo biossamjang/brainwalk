@@ -90,3 +90,5 @@ section { display: grid; gap: var(--bw-gap); } .album { display: grid; gap: 16px
 /* 16·20개 진열대는 네 칸씩 놓아 한눈에 보이게 한다. 큰 글씨에서는 이름이 잘리지 않게 세 칸을 유지한다. */
 :root:not(.big) .shelf.wide { grid-template-columns: repeat(4, 1fr); gap: 6px; } :root:not(.big) .shelf.wide button { padding: 4px 0; font-size: 1rem; } :root:not(.big) .shelf.wide [aria-pressed=true] { padding: 2px 0; border-width: 4px; } .shelf.wide .goods img { max-width: 64px; }
 @media (max-width: 340px) { :root.big .shelf .goods > span { font-size: .9em; letter-spacing: -.06em; } }
+.tune { position: absolute; top: var(--bw-gutter); right: var(--bw-gutter); min-height: 48px; padding: 4px 12px; background: #fffdf5e8; font-size: 1rem; white-space: nowrap; } .tune[aria-checked=true] { background: var(--bw-soft); font-weight: 700; }
+:root.big .tune { top: calc(var(--bw-gutter) + 58px); }

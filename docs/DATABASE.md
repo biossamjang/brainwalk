@@ -10,7 +10,7 @@ IndexedDB `brainwalk`, 버전 1. 기획안 09장의 저장소에 현재 단계�
 | `rewards` | `[userId, type, period, target]` | 보상 장부 |
 | `travel` | `userId` | 여행 회차와 누적 거리 |
 | `levels` | `[userId, gameId, gameMode]` | 게임과 모드별 단계, 최근 5문제, 연속 오답 수 |
-| `settings` | `userId` | 글자 크기, 소리, 시간 제한, 단계 고정 |
+| `settings` | `userId` | 글자 크기, 배경음악(`music`), 구령(`call`), 안내 읽기(`sound`), 시간 제한, 단계 고정. 0.4.0 전 기록에는 `music`·`call`이 없으며 켜진 것으로 본다 |
 
 ## 보상 키
 

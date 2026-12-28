@@ -15,10 +15,10 @@ const Flag = ({ side, act }: { side: Side; act: Act }) => <svg className={`flag 
 /** 문제에 ‘내려’ 구령이 없으면 1단계다. 1단계는 구령마다 깃발을 내린다. */
 const resets = (p: FlagProblem) => !p.commands.some(c => c.act === 'down') && p.ms === FLAG_LEVELS[0]![3] * 1000
 
-function View({ problem: p, state: s, phase, paused, noTimeLimit, set, submit, say }: ViewProps<FlagProblem, S>) {
-  const c = p.commands[s.at]!, live = useRef({ s, set, submit, say }); live.current = { s, set, submit, say }
+function View({ problem: p, state: s, phase, paused, noTimeLimit, set, submit, call }: ViewProps<FlagProblem, S>) {
+  const c = p.commands[s.at]!, live = useRef({ s, set, submit, call }); live.current = { s, set, submit, call }
   const cue = phase === 'play' && s.stage === 'go' ? s.at : -1
-  useEffect(() => { if (cue >= 0 && !paused) live.current.say(p.commands[cue]!.text) }, [cue, paused, p])
+  useEffect(() => { if (cue >= 0 && !paused) live.current.call(p.commands[cue]!.text) }, [cue, paused, p])
   useEffect(() => {
     if (phase !== 'play' || s.stage !== 'told' || paused) return
     const t = setTimeout(() => {

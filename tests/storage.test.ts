@@ -75,7 +75,7 @@ it('가장 높은 단계에서는 승급을 묻지 않는다', async () => {
 })
 it('백업을 새 기기에 복원하면 같고, 두 번 불러와도 거리가 늘지 않는다', async () => {
   const a = await fresh(), d = '2027-01-04'
-  await a.put('settings', { userId: 'u', bigText: true, sound: false, noTimeLimit: false, fixLevel: false, favorites: [], practiced: true })
+  await a.put('settings', { userId: 'u', bigText: true, sound: false, music: true, call: true, noTimeLimit: false, fixLevel: false, favorites: [], practiced: true })
   await getOrCreatePlan(a, 'u', d, () => DAILY_V01); await visit(a, 'u', d)
   for (const g of DAILY_V01) await completeSession(a, s(d, g))
   const file = JSON.stringify(await exportBackup(a, 'u')), b = await fresh()
@@ -86,7 +86,7 @@ it('백업을 새 기기에 복원하면 같고, 두 번 불러와도 거리가 
 })
 it('잘못된 백업은 거절한다', async () => {
   const db = await fresh()
-  await db.put('settings', { userId: 'u', bigText: false, sound: false, noTimeLimit: false, fixLevel: false, favorites: [], practiced: true })
+  await db.put('settings', { userId: 'u', bigText: false, sound: false, music: true, call: true, noTimeLimit: false, fixLevel: false, favorites: [], practiced: true })
   await visit(db, 'u', '2027-01-04')
   const good = await exportBackup(db, 'u'), bad = (f: (b: any) => void) => { const c = structuredClone(good); f(c); return () => parseBackup(JSON.stringify(c)) }
   expect(() => parseBackup('{')).toThrow(); expect(bad(b => { b.version = 99 })).toThrow('새로운 버전'); expect(bad(b => { b.data.travel[0].km = 999 })).toThrow('거리')
