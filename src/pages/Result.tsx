@@ -10,7 +10,7 @@ export const cityName = (id: string) => LEGS.find(l => l[0] === id)![1]
 export const dateText = (at: number) => new Date(at).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric' })
 /** 그림이 없으면 도시 이름과 도착일만 보인다 */
 export function Postcard({ reward: r }: { reward: Reward }) {
-  return <figure className="postcard"><Picture path={PATHS.postcard(cityNo(r.target))} alt={`${cityName(r.target)} 엽서`} /><figcaption><b>{cityName(r.target)} · {r.item}</b><span>{dateText(r.at)}</span></figcaption></figure>
+  return <figure className="postcard"><Picture path={PATHS.postcard(cityNo(r.target))} alt={`${cityName(r.target)} 엽서`} /><figcaption><b>{cityName(r.target)}</b><span>{dateText(r.at)}</span><span>기념품: {r.item}</span></figcaption></figure>
 }
 const LABEL: Partial<Record<Reward['type'], string>> = { visit: '오늘 첫 방문', game: '게임 완료', allFive: '다섯 게임 완주', weekDays: '이번 주 5일 참여' }
 export function Result() {
