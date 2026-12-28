@@ -13,6 +13,6 @@ export function Free() {
         <button className="game" disabled={busy} onClick={() => void play('free', g, lv, m)}><Picture path={PATHS.game(g)} /><b>{name}</b></button>
         <div className="stepper"><button aria-label={`${name} 쉽게`} disabled={lv <= 1} onClick={() => to(lv - 1)}>−</button><span>{lv}단계</span><button aria-label={`${name} 어렵게`} disabled={lv >= max} onClick={() => to(lv + 1)}>+</button></div>
       </div> })}
-      <button className="like" aria-pressed={favorites.includes(g)} aria-label={`${gameOf(g).name} 좋아하는 게임`} onClick={() => like(g)}>{favorites.includes(g) ? '♥ 좋아하는 게임' : '♡ 좋아하는 게임으로'}</button>
+      {gameOf(g).daily ? <button className="like" aria-pressed={favorites.includes(g)} aria-label={`${gameOf(g).name} 좋아하는 게임`} onClick={() => like(g)}>{favorites.includes(g) ? '♥ 좋아하는 게임' : '♡ 좋아하는 게임으로'}</button> : <p className="note">자유 게임에서만 하는 게임이에요.</p>}
     </li>)}</ul><p className="note">좋아하는 게임은 오늘의 산책에 더 자주 나와요.</p></main>
 }

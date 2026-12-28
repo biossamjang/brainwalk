@@ -2,7 +2,7 @@
 
 [디자인 기준](DESIGN_SYSTEM.md) · [처음으로](../README.md)
 
-배포 이미지 85개의 규격이다. 제작 내역은 [이미지 상태](ASSET_STATUS.md)를, 작업별 진행 상태는 [이미지 요청](ASSET_REQUEST.md)을 참조한다.
+배포 이미지 86개의 규격이다. 제작 내역은 [이미지 상태](ASSET_STATUS.md)를, 작업별 진행 상태는 [이미지 요청](ASSET_REQUEST.md)을 참조한다.
 
 ## 규칙
 
@@ -17,7 +17,7 @@
 |---|---|---|
 | backgrounds/bg_home.webp | 1080×1920 | 상단에 산과 길을 배치한다. 없으면 종이색을 쓴다. |
 | characters/sandeul_{default,happy,cheer}.webp | 768×768 투명 | 기본·완료·응원 표정. 없으면 안내문만 표시한다. |
-| icons/game_01.webp ~ game_09.webp, game_13.webp | 512×512 | G01~G09, G13. 이름이 있는 버튼을 유지한다. |
+| icons/game_01.webp ~ game_10.webp, game_13.webp | 512×512 | G01~G10, G13. 이름이 있는 버튼을 유지한다. |
 | icons/{home,games,map,stats,settings}.svg | viewBox 0 0 24 24 | 하단 메뉴. 글자 라벨을 항상 표시한다. |
 | items/{apple,pear,milk,tofu,onion,potato,carrot,banana,grapes,broccoli,fish,bread,strawberry,corn,eggplant,watermelon,mushroom,cheese,shrimp,egg}.webp | 256×256 투명 | 장보기·계산·카드 공용. 세부 형태가 구별되는 정면 구도 |
 | cities/city_01.webp ~ city_15.webp | 1280×720 | 서울부터 춘천까지 여행 순서. 도시명은 별도 표시한다. |
