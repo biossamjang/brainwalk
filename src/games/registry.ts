@@ -20,6 +20,8 @@ export interface ViewProps<P, S> {
   paused: boolean
   noTimeLimit: boolean
   set(next: S): void
+  /** 구령. ‘청기백기 구령 소리’ 설정을 따른다. */
+  call(text: string): void
   /** 채점 결과를 알린다. finished면 틀려도 다시 풀지 않고 끝낸다(카드). */
   submit(ok: boolean, state: S, finished?: boolean): void
   /** 도움을 받았다. 첫 시도 정답으로 세지 않는다. */

@@ -7,12 +7,13 @@ import { gameOf } from '../games/catalog'
 const kakao = /KAKAOTALK/i.test(navigator.userAgent), ios = /iPhone|iPad/i.test(navigator.userAgent)
 const installed = matchMedia('(display-mode: standalone)').matches
 export function Home() {
-  const { settings, games = [], done = [], km = 0, resume, walk, busy, updateApp } = useApp()
+  const { settings, games = [], done = [], km = 0, resume, walk, busy, updateApp, change } = useApp()
   if (!settings) return <main><p>산책을 준비하고 있어요.</p></main>
   const first = !settings.practiced, at = position(km), next = resume?.gameId ?? games.find(g => !done.includes(g))
   return <>
     <header className="scene"><Picture path={PATHS.home} className="cover" />
       <h1>하루 두뇌산책</h1>
+      <button className="tune" role="switch" aria-checked={settings.music} aria-label="배경음악" onClick={() => change({ music: !settings.music })}><span aria-hidden="true">♪</span> {settings.music ? '켜짐' : '꺼짐'}</button>
       <div className="leg" role="img" aria-label={`${at.from}에서 ${at.to}까지 ${at.left}km 남음`}>
         <div className="track"><i style={{ width: `${at.ratio * 100}%` }} /><span style={{ left: `${at.ratio * 100}%` }}><Picture path={PATHS.sandeul('default')} fallback={<b className="dot" />} /></span></div>
         <div className="ends"><b>{at.from}</b><b>{at.to}</b></div>
