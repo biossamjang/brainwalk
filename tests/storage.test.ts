@@ -1,6 +1,8 @@
 import 'fake-indexeddb/auto'
 import { expect, it } from 'vitest'
 import { addDays } from '../src/engine/clock'
+import { answerOffer } from '../src/engine/difficulty'
+import { maxLevelOf } from '../src/games/registry'
 import { DAILY_MIN, DAILY_V01 } from '../src/games/catalog'
 import { openBrainwalk } from '../src/storage/db'
 import { exportBackup, parseBackup, restoreBackup } from '../src/storage/backup'
@@ -89,4 +91,13 @@ it('잘못된 백업은 거절한다', async () => {
   const good = await exportBackup(db, 'u'), bad = (f: (b: any) => void) => { const c = structuredClone(good); f(c); return () => parseBackup(JSON.stringify(c)) }
   expect(() => parseBackup('{')).toThrow(); expect(bad(b => { b.version = 99 })).toThrow('새로운 버전'); expect(bad(b => { b.data.travel[0].km = 999 })).toThrow('거리')
   expect(bad(b => { delete b.data.results })).toThrow(); expect(bad(b => { b.data.rewards[0].userId = 'x' })).toThrow(); expect(bad(() => {})).not.toThrow()
+})
+it('상품 12종 때 3단계가 끝이던 이용자는 기록을 그대로 두고 4단계로 올라갈 수 있다', async () => {
+  const db = await fresh(), x = s('2027-01-04', 'G02'), h = []
+  await db.put('levels', { userId: 'u', gameId: 'G02', gameMode: 'base', level: 3, recent: [], wrongStreak: 0 })
+  for (let q = 0; q < 5; q++) expect(await saveAnswer(db, x, answer(x, q, true), 3, false)).toBe('none') // 예전 앱: 3단계가 끝
+  const y = s('2027-01-05', 'G02')
+  for (let q = 0; q < 5; q++) h.push(await saveAnswer(db, y, answer(y, q, true), maxLevelOf('G02'), false))
+  expect(h).toEqual(['none', 'none', 'none', 'none', 'offerUp'])
+  expect(answerOffer((await db.get('levels', ['u', 'G02', 'base']))!, true, maxLevelOf('G02')).level).toBe(4)
 })

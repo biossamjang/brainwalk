@@ -53,7 +53,7 @@ button.up, .board button, .cards button, .shelf button { min-width: 0; }
 
 .goods { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; line-height: 1.2; } .goods img, .goods svg { width: 100%; max-width: 92px; height: auto; aspect-ratio: 1; } .goods svg path { fill: var(--bw-primary); }
 .shoplist { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: var(--bw-gap); padding: 14px; border: 2px dashed var(--bw-line); border-radius: var(--bw-radius); font-weight: 700; }
-.shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .shelf button { padding: 6px; border-color: var(--bw-line); } .shelf [aria-pressed=true] { border: 5px solid var(--bw-primary); background: var(--bw-soft); padding: 3px; font-weight: 700; } .shelf [aria-pressed=true] .goods > span::after { content: ' ✓'; }
+.shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .shelf button { padding: 6px; border-color: var(--bw-line); } .shelf [aria-pressed=true] { border: 5px solid var(--bw-primary); background: var(--bw-soft); padding: 3px; font-weight: 700; } .shelf button { position: relative; } .shelf .goods > span { white-space: nowrap; letter-spacing: -.03em; } .shelf [aria-pressed=true]::after { content: '✓'; position: absolute; top: 0; right: 4px; font-size: 1.4rem; line-height: 1.2; color: var(--bw-primary); }
 
 .receipt { border: 2px solid var(--bw-line); border-radius: var(--bw-radius); padding: 4px 14px; } .receipt div { display: flex; align-items: center; justify-content: space-between; min-height: 52px; } .receipt dd, .cash button { white-space: nowrap; } .receipt dt { display: flex; align-items: center; gap: 8px; } .receipt img { width: 40px; height: 40px; } .receipt .paid { border-top: 2px dashed var(--bw-line); font-weight: 700; }
 .chosen { display: flex; justify-content: space-between; align-items: baseline; } .chosen b { font-size: 1.75rem; }
@@ -87,3 +87,6 @@ section { display: grid; gap: var(--bw-gap); } .album { display: grid; gap: 16px
 .option { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--bw-line); } .option > div { flex: 1; } .option button { min-width: 84px; } .option [aria-checked=true] { background: var(--bw-primary); color: #fff; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .call { min-height: 5.5rem; display: grid; place-items: center; }
+/* 16·20개 진열대는 네 칸씩 놓아 한눈에 보이게 한다. 큰 글씨에서는 이름이 잘리지 않게 세 칸을 유지한다. */
+:root:not(.big) .shelf.wide { grid-template-columns: repeat(4, 1fr); gap: 6px; } :root:not(.big) .shelf.wide button { padding: 4px 0; font-size: 1rem; } :root:not(.big) .shelf.wide [aria-pressed=true] { padding: 2px 0; border-width: 4px; } .shelf.wide .goods img { max-width: 64px; }
+@media (max-width: 340px) { :root.big .shelf .goods > span { font-size: .9em; letter-spacing: -.06em; } }

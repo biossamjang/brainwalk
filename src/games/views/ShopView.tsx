@@ -21,7 +21,7 @@ function View({ problem: p, state: s, phase, paused, noTimeLimit, set, submit, u
   const toggle = (i: ItemId) => set({ ...s, chosen: s.chosen.includes(i) ? s.chosen.filter(x => x !== i) : [...s.chosen, i] })
   return <>
     <p className="ask">목록에 있던 물건을 고르세요. <b>{s.chosen.length}/{p.targets.length}개</b></p>
-    <div className="shelf">{p.shelf.map(i => <button key={i} aria-pressed={s.chosen.includes(i)} disabled={!s.chosen.includes(i) && s.chosen.length >= p.targets.length} onClick={() => toggle(i)}><Goods face={i} /></button>)}</div>
+    <div className={`shelf ${p.shelf.length > 12 ? 'wide' : ''}`}>{p.shelf.map(i => <button key={i} aria-pressed={s.chosen.includes(i)} disabled={!s.chosen.includes(i) && s.chosen.length >= p.targets.length} onClick={() => toggle(i)}><Goods face={i} /></button>)}</div>
     <button className="primary" disabled={s.chosen.length !== p.targets.length} onClick={() => submit(isRightShop(p, s.chosen), s)}>이대로 계산대로</button>
     <button className="secondary" onClick={() => useHelp(begin())}>목록 다시 보기</button>
   </>

@@ -11,7 +11,8 @@ import { CARD_LEVELS, makeCards } from '../src/games/cards'
 import { GLANCE_LEVELS, SEARCH_LEVELS, makeGlance, makeSearch } from '../src/games/glance'
 import { makeNumber, makeOrder, numberAnswer } from '../src/games/sequence'
 import { START, afterCommand, makeFlags, needed, press } from '../src/games/flags'
-import { isRightShop, makeShop, shopMaxLevel } from '../src/games/shopping'
+import { SHOP_LEVELS, isRightShop, makeShop, shopMaxLevel } from '../src/games/shopping'
+import { ITEMS, ITEM_IDS } from '../src/games/items'
 
 const play = (s = newLevel(3), ...a: boolean[]) => a.reduce((x, c) => applyFirstTry(x.state, c), { state: s, hint: 'none' as string }) as ReturnType<typeof applyFirstTry>
 
@@ -87,6 +88,17 @@ describe('거스름돈', () => {
 })
 describe('장보기', () => {
   it('준비된 상품 수만큼만 단계를 연다', () => { expect(shopMaxLevel(6)).toBe(1); expect(shopMaxLevel(12)).toBe(3); expect(shopMaxLevel(24)).toBe(5) })
+  it('상품 20종으로 다섯 단계를 모두 연다', () => {
+    expect(new Set(Object.values(ITEMS)).size).toBe(ITEM_IDS.length)
+    expect(shopMaxLevel()).toBe(SHOP_LEVELS.length)
+    const seen = new Set<string>()
+    SHOP_LEVELS.forEach(([need, total], i) => { for (let s = 0; s < 200; s++) {
+      const p = makeShop(i + 1, seeded(s)); p.shelf.forEach(x => seen.add(x))
+      expect(p.shelf.length).toBe(total); expect(new Set(p.shelf).size).toBe(total)
+      expect(p.targets.length).toBe(need); expect(new Set(p.targets).size).toBe(need); expect(p.targets.every(t => p.shelf.includes(t))).toBe(true)
+    } })
+    expect(seen.size).toBe(ITEM_IDS.length)
+  })
   it('목록은 진열대 안에 있고, 순서와 상관없이 맞으면 정답', () => {
     const p = makeShop(1, seeded(3))
     expect(p.targets.every(t => p.shelf.includes(t))).toBe(true)
@@ -94,6 +106,11 @@ describe('장보기', () => {
   })
 })
 describe('카드', () => {
+  it('상품이 충분하면 기호 없이 상품만 쓰고, 모든 상품이 나온다', () => {
+    const seen = new Set<string>()
+    for (let s = 0; s < 200; s++) makeCards(5, seeded(s)).deck.forEach(f => seen.add(f))
+    expect([...seen].sort()).toEqual([...ITEM_IDS].sort())
+  })
   it('모든 그림이 정확히 두 장씩', () => CARD_LEVELS.forEach((n, i) => {
     const d = makeCards(i + 1, seeded(i)).deck, c = new Map<string, number>()
     d.forEach(f => c.set(f, (c.get(f) ?? 0) + 1))
