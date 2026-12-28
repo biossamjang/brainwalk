@@ -23,7 +23,11 @@ export interface Run {
   tries: number
   offer: LevelHint
 }
-export interface DailyPlan { userId: string; day: Day; games: GameId[] }
+export interface DailyPlan {
+  userId: string; day: Day; games: GameId[]
+  /** 일요일에 이용자가 직접 고른 두 게임. 고르지 않았으면 없다. */
+  picked?: GameId[]
+}
 export interface Session {
   id: string; userId: string; mode: PlayMode; gameId: GameId; gameMode: string
   /** 시작한 날. 자정을 넘겨 끝나도 이 날의 기록이 된다. */
