@@ -17,7 +17,7 @@ export const PATHS = {
 export const REQUIRED: [path: string, width: number, height: number][] = [
   [PATHS.home, 1080, 1920],
   ...(['default', 'happy', 'cheer'] as const).map(m => [PATHS.sandeul(m), 768, 768] as [string, number, number]),
-  ...[1, 2, 3, 4, 5, 6, 7].map(n => [PATHS.game(`G0${n}`), 512, 512] as [string, number, number]),
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => [PATHS.game(`G0${n}`), 512, 512] as [string, number, number]),
   ...(['home', 'games', 'map', 'stats', 'settings'] as const).map(m => [PATHS.menu(m), 24, 24] as [string, number, number]),
   ...(Object.keys(ITEMS) as ItemId[]).map(i => [PATHS.item(i), 256, 256] as [string, number, number]),
   ...Array.from({ length: 15 }, (_, i) => i + 1).map(n => [PATHS.city(n), 1280, 720] as [string, number, number]),

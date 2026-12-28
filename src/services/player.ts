@@ -1,7 +1,8 @@
 import { addDays, koreanDay } from '../engine/clock'
 import { makeDailyPlan, type History } from '../engine/dailyPlan'
 import { newLevel, answerOffer } from '../engine/difficulty'
-import { DAILY_MIN } from '../games/catalog'
+import { DAILY_V10 } from '../games/catalog'
+import { unseen } from './recent'
 import { defOf, maxLevelOf, modesOf } from '../games/registry'
 import { openBrainwalk } from '../storage/db'
 import { completeSession, getOrCreatePlan, saveAnswer, visit } from '../storage/progress'
@@ -42,7 +43,7 @@ export async function loadSnapshot(): Promise<Snapshot> {
   await tx.done
   const { userId } = settings
   const history = historyOf(settings.favorites, await db.getAll('results'), await db.getAll('rewards'))
-  const plan = await getOrCreatePlan(db, userId, day, () => makeDailyPlan(day, DAILY_MIN, history, Math.random))
+  const plan = await getOrCreatePlan(db, userId, day, () => makeDailyPlan(day, DAILY_V10, history, Math.random))
   if (settings.practiced) await visit(db, userId, day)
   const [rewards, results, sessions, travel] = await Promise.all([db.getAll('rewards'), db.getAll('results'), db.getAll('sessions'), db.get('travel', userId)])
   const done = rewards.filter(r => r.type === 'game' && r.period === day).map(r => r.target as GameId)
@@ -50,7 +51,7 @@ export async function loadSnapshot(): Promise<Snapshot> {
   return { day, settings, games: plan.games, done, km: travel?.km ?? 0, rewards, results, resume }
 }
 export const newRun = (gameId: GameId, level: number, gameMode: string): Run => {
-  const def = defOf(gameId), problem = def.make(level, Math.random, gameMode)
+  const def = defOf(gameId), problem = unseen(gameId, () => def.make(level, Math.random, gameMode), def.key)
   return { level, problem, view: def.start(problem), phase: 'play', tries: 0, offer: 'none' }
 }
 export async function levelOf(userId: string, gameId: GameId, gameMode: string) {

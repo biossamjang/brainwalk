@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { addDays, koreanDay, weekStart } from '../src/engine/clock'
 import { answerOffer, applyFirstTry, newLevel } from '../src/engine/difficulty'
 import { TUNE_NAMES, mix, tuneNotes, tuneSeconds } from '../src/engine/tunes'
+import { PROVERBS } from '../src/games/data/proverbs'
+import { CLUE_WORDS, LONG_WORDS, PICTURE_WORDS } from '../src/games/data/words'
+import { initials, makeInitial } from '../src/games/initials'
+import { PROVERB_LEVELS, fullProverb, makeProverb } from '../src/games/proverb'
+import { unseen } from '../src/services/recent'
 import { makeDailyPlan } from '../src/engine/dailyPlan'
 import { seeded } from '../src/engine/random'
 import { LEGS, STOPS, TOTAL_KM, position, reached, seasonCards } from '../src/engine/travel'
@@ -185,4 +190,30 @@ describe('배경음악', () => {
     expect(x.length).toBe(Math.round(tuneSeconds(n) * 8000)); expect(x.every(v => Math.abs(v) <= .81)).toBe(true)
     expect(Math.abs(x[0]! - x.at(-1)!)).toBeLessThan(.15)
   } })
+})
+const batchim = (w: string) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 > 0 }
+describe('속담 완성', () => {
+  it('문제마다 오답이 셋이고, 정답과 겹치거나 조사로 답이 드러나지 않는다', () => { for (const p of PROVERBS.flat()) {
+    expect(p.wrong.length, p.answer).toBe(3); expect(new Set([p.answer, ...p.wrong]).size, p.answer).toBe(4); expect(p.meaning).toMatch(/요\.$/)
+    if (/^(이|가|을|를|은|는|과|와|으로|로)( |$)/.test(p.after)) p.wrong.forEach(w => expect(batchim(w), `${p.answer}/${w}`).toBe(batchim(p.answer)))
+  } })
+  it('같은 속담이 두 번 들어 있지 않다', () => { const all = PROVERBS.flat().map(fullProverb); expect(new Set(all).size).toBe(all.length); PROVERBS.forEach(x => expect(x.length).toBeGreaterThanOrEqual(20)) })
+  it('보기에 정답이 하나 있다', () => PROVERB_LEVELS.forEach(([, n], i) => { for (let s = 0; s < 100; s++) { const p = makeProverb(i + 1, seeded(s)); expect(p.choices.length).toBe(n); expect(p.choices.filter(c => c === p.answer).length).toBe(1) } }))
+})
+describe('초성 낱말', () => {
+  it('초성을 바르게 뽑는다', () => { expect(initials('사과').join('')).toBe('ㅅㄱ'); expect(initials('딸기').join('')).toBe('ㄸㄱ'); expect(initials('옥수수').join('')).toBe('ㅇㅅㅅ') })
+  it('초성이 같은 보기는 정말 초성이 같다', () => {
+    for (const [id, same] of Object.entries(PICTURE_WORDS)) { expect(same.length).toBe(3); same.forEach(w => { expect(initials(w), `${id}/${w}`).toEqual(initials(ITEMS[id as keyof typeof ITEMS])); expect(w).not.toBe(ITEMS[id as keyof typeof ITEMS]) }) }
+    for (const { word, same } of CLUE_WORDS) { expect(new Set([word, ...same]).size, word).toBe(4); same.forEach(w => expect(initials(w), `${word}/${w}`).toEqual(initials(word))) }
+    LONG_WORDS.forEach(w => { expect(w.word.length).toBeGreaterThanOrEqual(3); expect(w.clue).not.toContain(w.word) })
+  })
+  it('1단계 오답은 초성이 다르고, 글자판으로 정답을 만들 수 있다', () => { for (let l = 1; l <= 5; l++) for (let s = 0; s < 300; s++) {
+    const p = makeInitial(l, seeded(s))
+    if (p.type === 'choose') { expect(p.choices.filter(c => c === p.word).length).toBe(1); expect(new Set(p.choices).size).toBe(p.choices.length); if (l === 1) p.choices.filter(c => c !== p.word).forEach(c => expect(initials(c)).not.toEqual(initials(p.word))) }
+    else { const left = [...p.tiles]; for (const c of p.word) { const i = left.indexOf(c); expect(i).toBeGreaterThanOrEqual(0); left.splice(i, 1) } expect(left.length).toBeGreaterThanOrEqual(3); expect(p.tiles.length).toBeLessThanOrEqual(8) }
+  } })
+})
+describe('최근 문제 피하기', () => {
+  it('한 판과 이어지는 두 판에서 같은 속담이 나오지 않는다', () => { const r = seeded(7), got = Array.from({ length: 60 }, () => unseen('G08', () => makeProverb(1, r), fullProverb)).map(fullProverb)
+    got.forEach((k, i) => expect(got.slice(Math.max(0, i - 9), i)).not.toContain(k)) })
 })
