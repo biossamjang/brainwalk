@@ -3,7 +3,7 @@ import { PATHS } from '../services/assets'
 import { Picture, josa } from '../components/ui'
 import { gameOf } from '../games/catalog'
 import { nameOf } from '../games/registry'
-import { LEGS, SEASONS, seasonCards } from '../engine/travel'
+import { LEGS, REST_CARDS, SEASONS, restCardNo, seasonCards } from '../engine/travel'
 import type { Reward } from '../types'
 
 const cityNo = (id: string) => Number(id.slice(5))
@@ -19,6 +19,9 @@ export function specialCards(rewards: Reward[]): (Card & { periods: string[] })[
     return mine.length ? [{ key: `special${n}`, path: PATHS.special(n), name: `${SEASONS[n - 1]} 산책길`, at: mine.at(-1)!.at, note: mine.length > 1 ? `주 7일 참여 ${mine.length}번` : '주 7일 참여 선물', periods: mine.map(r => r.period) }] : []
   })
 }
+/** 휴게소 세 곳마다 받는 그림 카드 */
+export const restCards = (rewards: Reward[]): Card[] => rewards.filter(r => r.type === 'rest' && restCardNo(r.target)).sort((a, b) => restCardNo(a.target) - restCardNo(b.target))
+  .map(r => { const n = restCardNo(r.target); return { key: r.period + r.target, path: PATHS.rest(n), name: `${REST_CARDS[n - 1]} 쉼터`, at: r.at, note: '휴게소 그림 카드' } })
 /** 엽서 그림이 없으면 도시 그림을, 그것도 없으면 이름과 받은 날만 보인다 */
 export const CardPicture = ({ card: c, alt }: { card: Card; alt?: string }) => <Picture path={c.path} alt={alt} fallback={c.spare && <Picture path={c.spare} alt={alt} />} />
 export function Postcard({ card: c }: { card: Card }) {
@@ -38,6 +41,7 @@ export function Result() {
       {cities.map(r => <section key={r.target}><h2>{r.target === 'city_01' ? '서울로 돌아왔어요! 1,200km를 모두 걸었어요.' : `${cityName(r.target)}에 도착했어요!`}</h2><Postcard card={cityCard(r)} /></section>)}
       {special && <section><h2>이번 주 7일을 모두 걸었어요!</h2><Postcard card={{ ...special, at: week7.at }} /></section>}
       {rests.map(r => <p key={r.target} className="gift">휴게소에서 {josa(r.item, '을', '를')} 받았어요.</p>)}
+      {restCards(rests).map(c => <section key={c.key}><h2>휴게소 그림 카드를 받았어요!</h2><Postcard card={c} /></section>)}
       {o.rewards.some(r => r.type === 'weekVariety') && <p className="gift">이번 주에 서로 다른 게임 7종을 했어요! 카드 짝 맞추기에 새 카드 무늬가 생겼어요.</p>}
       {extra.map(r => <p key={r.target} className="gift">이번 주 {r.target.slice(4)}일 참여! {josa(r.item, '을', '를')} 받았어요.</p>)}
     </>}

@@ -2,14 +2,16 @@ import { describe, expect, it } from 'vitest'
 import { addDays, koreanDay, weekStart } from '../src/engine/clock'
 import { answerOffer, applyFirstTry, newLevel } from '../src/engine/difficulty'
 import { TUNE_NAMES, mix, tuneNotes, tuneSeconds } from '../src/engine/tunes'
+import { DOUBLES, GROUPS } from '../src/games/data/groups'
+import { GROUP_LEVELS, makeGroup, ways } from '../src/games/group'
 import { PROVERBS } from '../src/games/data/proverbs'
-import { CLUE_WORDS, LONG_WORDS, PICTURE_WORDS } from '../src/games/data/words'
-import { initials, makeInitial } from '../src/games/initials'
+import { LONG_WORDS, SHORT_WORDS } from '../src/games/data/words'
+import { INITIAL_LEVELS, initials, makeInitial } from '../src/games/initials'
 import { PROVERB_LEVELS, fullProverb, makeProverb } from '../src/games/proverb'
 import { unseen } from '../src/services/recent'
 import { makeDailyPlan } from '../src/engine/dailyPlan'
 import { seeded } from '../src/engine/random'
-import { LEGS, STOPS, TOTAL_KM, position, reached, seasonCards } from '../src/engine/travel'
+import { LEGS, REST_CARDS, STOPS, TOTAL_KM, position, reached, restCardNo, seasonCards } from '../src/engine/travel'
 import { DAILY_MIN, DAILY_V01, DAILY_V10 } from '../src/games/catalog'
 import { fitSize, isNeighbor, makePath, tapPath } from '../src/games/path'
 import { makeChange, isRightChange } from '../src/games/change'
@@ -69,6 +71,10 @@ describe('여행', () => {
   it('지난 지점을 순서대로 돌려주고, 완주까지 모두 준다', () => {
     expect(reached(120).map(s => s.id)).toEqual(['city_02', 'city_03', 'rest60', 'city_04', 'rest100', 'city_05'])
     expect(reached(5000).length).toBe(STOPS.length); expect(reached(5000).at(-1)!.id).toBe('city_01'); expect(reached(1199).some(s => s.id === 'city_01')).toBe(false)
+  })
+  it('휴게소 그림 카드는 세 곳마다 한 장, 모두 열 장이다', () => {
+    const no = STOPS.filter(s => s.kind === 'rest').map(s => restCardNo(s.id)); expect(no.slice(0, 6)).toEqual([0, 0, 1, 0, 0, 2])
+    expect(no.filter(Boolean)).toEqual(REST_CARDS.map((_, i) => i + 1)); expect(restCardNo('city_02')).toBe(0)
   })
   it('계절 엽서는 그 주의 계절부터, 겹치지 않게 네 장을 모은다', () => {
     const weeks = ['2027-01-25', '2027-02-01', '2027-02-08', '2027-02-15', '2027-02-22', '2027-07-05']
@@ -202,16 +208,30 @@ describe('속담 완성', () => {
 })
 describe('초성 낱말', () => {
   it('초성을 바르게 뽑는다', () => { expect(initials('사과').join('')).toBe('ㅅㄱ'); expect(initials('딸기').join('')).toBe('ㄸㄱ'); expect(initials('옥수수').join('')).toBe('ㅇㅅㅅ') })
-  it('초성이 같은 보기는 정말 초성이 같다', () => {
-    for (const [id, same] of Object.entries(PICTURE_WORDS)) { expect(same.length).toBe(3); same.forEach(w => { expect(initials(w), `${id}/${w}`).toEqual(initials(ITEMS[id as keyof typeof ITEMS])); expect(w).not.toBe(ITEMS[id as keyof typeof ITEMS]) }) }
-    for (const { word, same } of CLUE_WORDS) { expect(new Set([word, ...same]).size, word).toBe(4); same.forEach(w => expect(initials(w), `${word}/${w}`).toEqual(initials(word))) }
-    LONG_WORDS.forEach(w => { expect(w.word.length).toBeGreaterThanOrEqual(3); expect(w.clue).not.toContain(w.word) })
+  it('설명에 답이 없고 같은 낱말이 두 번 나오지 않는다', () => {
+    const all = [...SHORT_WORDS, ...LONG_WORDS]; expect(new Set(all.map(w => w.word)).size).toBe(all.length)
+    all.forEach(w => { expect(w.clue, w.word).toBeTruthy(); expect(w.clue).not.toContain(w.word) })
+    SHORT_WORDS.forEach(w => expect(w.word.length, w.word).toBe(2)); LONG_WORDS.forEach(w => expect(w.word.length).toBeGreaterThanOrEqual(3))
   })
-  it('1단계 오답은 초성이 다르고, 글자판으로 정답을 만들 수 있다', () => { for (let l = 1; l <= 5; l++) for (let s = 0; s < 300; s++) {
-    const p = makeInitial(l, seeded(s))
-    if (p.type === 'choose') { expect(p.choices.filter(c => c === p.word).length).toBe(1); expect(new Set(p.choices).size).toBe(p.choices.length); if (l === 1) p.choices.filter(c => c !== p.word).forEach(c => expect(initials(c)).not.toEqual(initials(p.word))) }
-    else { const left = [...p.tiles]; for (const c of p.word) { const i = left.indexOf(c); expect(i).toBeGreaterThanOrEqual(0); left.splice(i, 1) } expect(left.length).toBeGreaterThanOrEqual(3); expect(p.tiles.length).toBeLessThanOrEqual(8) }
+  it('모든 단계가 글자판이고, 초성만으로는 고를 수 없다', () => { for (let l = 1; l <= 5; l++) for (let s = 0; s < 400; s++) {
+    const p = makeInitial(l, seeded(s)), left = [...p.tiles]
+    expect(p.type).toBe('build'); expect(p.tiles.length).toBe(Math.max(INITIAL_LEVELS[l - 1]![1], p.word.length + 3))
+    for (const c of p.word) { const i = left.indexOf(c); expect(i).toBeGreaterThanOrEqual(0); left.splice(i, 1) }
+    expect(left.some(c => [...p.word].includes(c))).toBe(false)
+    expect(left.filter(c => initials(p.word).includes(initials(c)[0]!)).length, p.word).toBeGreaterThanOrEqual(2)
   } })
+})
+describe('끼리끼리 묶기', () => {
+  it('묶음마다 낱말이 넉넉하고 겹치지 않는다', () => { expect(new Set(GROUPS.map(g => g.name)).size).toBe(GROUPS.length); GROUPS.forEach(g => { expect(new Set(g.words).size, g.name).toBe(g.words.length); expect(g.words.filter(w => w.length <= 3 && !DOUBLES.includes(w)).length, g.name).toBeGreaterThanOrEqual(4) }) })
+  it('두 곳에 맞는 낱말은 정해 둔 것뿐이다', () => expect([...DOUBLES].sort()).toEqual(['눈', '대구', '배', '파리', '화성'].sort()))
+  it('모든 문제의 답이 하나뿐이다', () => GROUP_LEVELS.forEach(([count, size, close, trap], i) => { for (let s = 0; s < 400; s++) {
+    const p = makeGroup(i + 1, seeded(s)), g = p.groups.map(x => GROUPS.find(y => y.name === x.name)!)
+    expect(p.groups.length).toBe(count); expect(p.words.length).toBe(count * size); expect(new Set(p.words).size).toBe(count * size)
+    expect(ways(p.words, g, size)).toBe(1); p.groups.forEach((x, k) => x.words.forEach(w => expect(g[k]!.words).toContain(w)))
+    expect(p.words.some(w => g.filter(x => x.words.includes(w)).length > 1)).toBe(trap)
+    if (!close) expect(new Set(g.map(x => x.kind)).size).toBe(count)
+    const star = g.map(x => x.kind).filter(k => k.startsWith('*')); expect(new Set(star).size).toBe(star.length)
+  } }))
 })
 describe('최근 문제 피하기', () => {
   it('한 판과 이어지는 두 판에서 같은 속담이 나오지 않는다', () => { const r = seeded(7), got = Array.from({ length: 60 }, () => unseen('G08', () => makeProverb(1, r), fullProverb)).map(fullProverb)

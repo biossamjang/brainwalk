@@ -1,4 +1,4 @@
-export type GameId = 'G01'|'G02'|'G03'|'G04'|'G05'|'G06'|'G07'|'G08'|'G09'|'G10'|'G11'|'G12'
+export type GameId = 'G01'|'G02'|'G03'|'G04'|'G05'|'G06'|'G07'|'G08'|'G09'|'G10'|'G11'|'G12'|'G13'
 export type PlayMode = 'day' | 'free' | 'practice'
 /** 한국 날짜 YYYY-MM-DD */
 export type Day = string

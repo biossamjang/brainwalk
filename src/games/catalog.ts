@@ -12,6 +12,7 @@ export const GAMES: GameInfo[] = [
   g('G07', '순서·숫자 기억', '2분', true, 5),
   g('G08', '속담 완성', '2분', true, 5),
   g('G09', '초성 낱말', '2분', true, 5),
+  g('G13', '끼리끼리 묶기', '2분', true, 5),
   g('G10', '색 물 나누기', '3~5분', false, 5),
   g('G11', '마작 짝 맞추기', '자유', false, 5),
   g('G12', '솔리테어', '자유', false, 5),
@@ -21,4 +22,5 @@ export const gameOf = (id: GameId) => GAMES.find(x => x.id === id)!
 export const DAILY_V01: GameId[] = ['G01', 'G02', 'G03', 'G04', 'G05']
 /** 최소 공개 범위 */
 export const DAILY_MIN: GameId[] = [...DAILY_V01, 'G06', 'G07']
-export const DAILY_V10: GameId[] = [...DAILY_MIN, 'G08', 'G09']
+/** 첫 공개 범위. 끼리끼리 묶기는 기획안 뒤에 더했다. */
+export const DAILY_V10: GameId[] = [...DAILY_MIN, 'G08', 'G09', 'G13']

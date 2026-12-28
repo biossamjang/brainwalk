@@ -1,30 +1,25 @@
 import { pick, type Rng } from '../engine/random'
-import { CLUE_WORDS, LONG_WORDS, PICTURE_WORDS } from './data/words'
+import { LONG_WORDS, SHORT_WORDS } from './data/words'
 import { ITEMS, ITEM_IDS, type ItemId } from './items'
 const FIRST = [...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ']
 export const initials = (word: string) => [...word].map(c => FIRST[Math.floor((c.charCodeAt(0) - 0xac00) / 588)]!)
-/** 초성마다 흔한 글자. 글자판에 섞는 다른 글자로 쓴다. */
-const SYLLABLES: Record<string, string> = { ㄱ: '가고구기', ㄲ: '까꼬', ㄴ: '나노누니', ㄷ: '다도두대', ㄸ: '따또', ㄹ: '라로루리', ㅁ: '마모무미', ㅂ: '바보부비', ㅃ: '빠뽀', ㅅ: '사소수시', ㅆ: '싸쓰', ㅇ: '아오우이', ㅈ: '자조주지', ㅉ: '짜쪼', ㅊ: '차초추치', ㅋ: '카코쿠키', ㅌ: '타토투티', ㅍ: '파포푸피', ㅎ: '하호후히' }
-interface Base { word: string; clue?: string; item?: ItemId }
-export type InitialProblem = Base & ({ type: 'choose'; choices: string[] } | { type: 'build'; tiles: string[] })
+/** 섞어 놓을 글자. 실제 낱말에서 뽑아 정답 글자만 튀어 보이지 않게 한다. */
+const LETTERS = [...new Set([...SHORT_WORDS, ...LONG_WORDS].flatMap(w => [...w.word]).concat([...'가고구기나노누니다도두대라로루리마모무미바보부비사소수시아오우이자조주지차초추치카코쿠키타토투티파포푸피하호후히']))]
+export interface InitialProblem { type: 'build'; word: string; clue?: string; item?: ItemId; tiles: string[] }
+/** 0.6.0까지 있던 객관식. 업데이트하는 날 하다 만 판을 이어 할 수 있게 화면에서만 받아 준다. */
+export interface OldInitialProblem { type: 'choose'; word: string; clue?: string; item?: ItemId; choices: string[] }
+/** [낱말 종류, 글자판 수] */
+export const INITIAL_LEVELS: ['picture' | 'short' | 'long', number][] = [['picture', 6], ['short', 6], ['short', 8], ['long', 8], ['long', 12]]
 /** 한 글자 낱말(배, 빵)은 초성만으로 재미가 없어 뺀다 */
 const PICTURES = ITEM_IDS.filter(i => ITEMS[i].length > 1)
 export function makeInitial(level: number, r: Rng): InitialProblem {
-  if (level === 1) {
-    const item = pick(PICTURES, 1, r)[0]!, word: string = ITEMS[item], own = initials(word).join('')
-    const others = PICTURES.map(i => ITEMS[i] as string).filter(w => initials(w).join('') !== own)
-    return { type: 'choose', item, word, choices: pick([word, ...pick(others, 2, r)], 3, r) }
-  }
-  if (level === 2) {
-    const item = pick(Object.keys(PICTURE_WORDS) as ItemId[], 1, r)[0]!, word: string = ITEMS[item]
-    return { type: 'choose', item, word, choices: pick([word, ...PICTURE_WORDS[item]!], 4, r) }
-  }
-  if (level === 3) { const { word, clue, same } = pick(CLUE_WORDS, 1, r)[0]!; return { type: 'choose', word, clue, choices: pick([word, ...same], 4, r) } }
-  const item = level === 4 ? pick(PICTURES, 1, r)[0]! : undefined, long = item ? undefined : pick(LONG_WORDS, 1, r)[0]!
-  const word: string = item ? ITEMS[item] : long!.word, letters = [...word], total = Math.max(6, letters.length + 3)
-  // 절반은 초성이 같은 글자를 섞어 초성만 보고는 고를 수 없게 한다
-  const near = [...new Set(initials(word).flatMap(c => [...SYLLABLES[c]!]))].filter(x => !letters.includes(x)), extra = pick(near, Math.ceil((total - letters.length) / 2), r)
-  const far = Object.values(SYLLABLES).flatMap(x => [...x]).filter(x => !letters.includes(x) && !near.includes(x))
+  const [kind, size] = INITIAL_LEVELS[level - 1]!, item = kind === 'picture' ? pick(PICTURES, 1, r)[0]! : undefined
+  const from = item ? { word: ITEMS[item] as string, clue: undefined } : pick(kind === 'short' ? SHORT_WORDS : LONG_WORDS, 1, r)[0]!
+  const letters = [...from.word], first = [...new Set(initials(from.word))], total = Math.max(size, letters.length + 3), extra: string[] = []
+  // 정답과 초성이 같은 글자를 돌아가며 섞는다. 모자라면 다른 글자로 채운다.
+  const near = first.map(c => pick(LETTERS.filter(x => initials(x)[0] === c && !letters.includes(x)), 6, r))
+  for (let i = 0; extra.length < total - letters.length && i < 6; i++) for (const n of near) if (n[i] && extra.length < total - letters.length) extra.push(n[i]!)
+  const far = LETTERS.filter(x => !letters.includes(x) && !extra.includes(x))
   const tiles = [...letters, ...extra, ...pick(far, total - letters.length - extra.length, r)]
-  return { type: 'build', word, ...(item ? { item } : { clue: long!.clue }), tiles: pick(tiles, tiles.length, r) }
+  return { type: 'build', word: from.word, ...(item ? { item } : { clue: from.clue }), tiles: pick(tiles, tiles.length, r) }
 }

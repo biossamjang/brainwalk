@@ -17,7 +17,7 @@ function View({ problem: p, state: s, phase, paused, submit, useHelp, say }: Vie
   </>
 }
 export const proverbGame: GameDef<ProverbProblem, S> = {
-  how: '속담의 빈칸에 들어갈 말을 고르세요. 시간 제한은 없어요.',
+  how: '널리 쓰는 속담을 완성해 보세요. 빈칸에 들어갈 말을 고르면 돼요. 시간 제한은 없어요.',
   make: makeProverb, key: fullProverb,
   start: () => ({ help: false, wrong: [] }), retry: () => ({ help: true, wrong: [] }),
   hint: p => `조금 달라요. 뜻은 이래요. ${p.meaning}`,

@@ -2,7 +2,7 @@
 
 [디자인 기준](DESIGN_SYSTEM.md) · [처음으로](../README.md)
 
-배포 이미지 73개의 규격이다. 제작 내역은 [이미지 상태](ASSET_STATUS.md)를, 작업별 진행 상태는 [이미지 요청](ASSET_REQUEST.md)을 참조한다.
+배포 이미지 85개의 규격이다. 제작 내역은 [이미지 상태](ASSET_STATUS.md)를, 작업별 진행 상태는 [이미지 요청](ASSET_REQUEST.md)을 참조한다.
 
 ## 규칙
 
@@ -17,12 +17,13 @@
 |---|---|---|
 | backgrounds/bg_home.webp | 1080×1920 | 상단에 산과 길을 배치한다. 없으면 종이색을 쓴다. |
 | characters/sandeul_{default,happy,cheer}.webp | 768×768 투명 | 기본·완료·응원 표정. 없으면 안내문만 표시한다. |
-| icons/game_01.webp ~ game_09.webp | 512×512 | G01~G09. 이름이 있는 버튼을 유지한다. |
+| icons/game_01.webp ~ game_09.webp, game_13.webp | 512×512 | G01~G09, G13. 이름이 있는 버튼을 유지한다. |
 | icons/{home,games,map,stats,settings}.svg | viewBox 0 0 24 24 | 하단 메뉴. 글자 라벨을 항상 표시한다. |
 | items/{apple,pear,milk,tofu,onion,potato,carrot,banana,grapes,broccoli,fish,bread,strawberry,corn,eggplant,watermelon,mushroom,cheese,shrimp,egg}.webp | 256×256 투명 | 장보기·계산·카드 공용. 세부 형태가 구별되는 정면 구도 |
 | cities/city_01.webp ~ city_15.webp | 1280×720 | 서울부터 춘천까지 여행 순서. 도시명은 별도 표시한다. |
 | postcards/postcard_01.webp ~ postcard_15.webp | 1200×800 | 01은 서울 완주, 02~15는 도시 첫 방문. 엽서가 없으면 도시 그림을, 그것도 없으면 도시명과 도착일을 표시한다. |
 | postcards/special_01.webp ~ special_04.webp | 1200×800 | 주 7일 참여 보상. 봄·여름·가을·겨울 순서. |
+| postcards/rest_01.webp ~ rest_10.webp | 1200×800 | 휴게소 세 곳마다 한 장씩 주는 그림 카드. 투명 배경 아님. |
 | icons/app_192.png, icons/app_512.png | 192×192, 512×512 | 설치 아이콘. 작은 크기에서도 배경과 실루엣을 구분한다. |
 
 중괄호 안의 값마다 별도 파일을 만든다. 도시 번호는 서울 01부터 기획안 이동 순으로 춘천 15까지 고정한다. 서울 귀환은 도시 01과 완주 이벤트를 함께 사용한다. 여행 지도상의 현재 위치, 경로, 도착 표시는 SVG와 데이터로 그린다.
