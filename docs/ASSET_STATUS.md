@@ -1,17 +1,18 @@
 # 이미지 상태
 
-[이미지 명세](ASSET_SPEC.md) 기준 총 45개. 2026-12-28 기존 29개 교체 및 상품 6개 추가. 이후 상품 8개를 추가해 총 20종으로 확대. 외부 사진·글꼴은 사용하지 않았다. 풍경과 엽서는 창작 일러스트다.
+[이미지 명세](ASSET_SPEC.md) 기준 총 72개(필수 45개, 확장 27개). 2026-12-28 기존 29개 교체 및 상품 6개 추가. 이후 상품 8개를 추가해 총 20종으로 확대. 외부 사진·글꼴은 사용하지 않았다. 풍경과 엽서는 창작 일러스트다.
 
 | 묶음 | 개수 | 상태 | 만든 이·도구 | 사용 권한 |
 |---|---:|---|---|---|
 | `backgrounds/bg_home` | 1 | 제작 완료 | GPT, ImageGen | 프로젝트용 생성 이미지 |
 | `characters/sandeul_*` | 3 | 제작 완료 | GPT, ImageGen | 프로젝트용 생성 이미지 |
 | `icons/game_01~05` | 5 | 제작 완료 | GPT, ImageGen | 프로젝트용 생성 이미지 |
-| `icons/game_06~07` | 2 | **임시** | Claude, 도형 | 직접 제작. GPT 그림으로 교체 필요 |
+| `icons/game_06~07` | 2 | 제작 완료 | GPT, ImageGen | 프로젝트용 생성 이미지 |
 | `icons/*.svg` | 5 | 제작 완료 | GPT, SVG | 직접 제작 |
 | `items/*` | 20 | 제작 완료 | GPT, ImageGen | 프로젝트용 생성 이미지 |
-| `cities/city_01~04` | 4 | 제작 완료 | GPT, ImageGen | 프로젝트용 생성 이미지 |
-| `postcards/postcard_02~04` | 3 | 제작 완료 | GPT, ImageGen | 프로젝트용 생성 이미지 |
+| `cities/city_01~15` | 15 | 제작 완료 | GPT, ImageGen | 프로젝트용 생성 이미지 |
+| `postcards/postcard_01~15` | 15 | 제작 완료 | GPT, ImageGen | 프로젝트용 생성 이미지 |
+| `postcards/special_01~04` | 4 | 제작 완료 | GPT, ImageGen | 프로젝트용 생성 이미지 |
 | `icons/app_192·512` | 2 | 제작 완료 | GPT, ImageGen | 프로젝트용 생성 이미지 |
 
 ## 그릴 때 참고할 화면 정보
