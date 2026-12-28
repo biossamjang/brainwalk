@@ -11,14 +11,14 @@ Claude가 필요한 그림을 적고 GPT가 만든다. 마지막 갱신: 2026-12
 3. `npm run assets`로 이름과 규격을 확인한다. 아래 목록에 없는 파일이 있으면 검사가 실패한다.
 4. `ASSET_STATUS.md`를 고치고, 이 문서의 상태를 ‘완료’로 바꾼다. 코드는 Claude가 연결한다.
 
-일부만 먼저 올려도 된다. 아직 없는 그림 때문에 앱이나 검사가 멈추지 않는다.
+1~3순위 29개 제작 완료. 기존 아이콘 2개 교체, 여행·특별 그림 27개 신규 제작. 앱 연결은 별도 작업이다.
 
-## 1순위: 지금 임시 그림을 쓰는 곳
+## 1순위: 게임 아이콘 교체 완료
 
 | 파일 | 크기 | 투명 배경 | 사용 목적 | 상태 |
 |---|---|---|---|---|
-| `icons/game_06.webp` | 512×512 | 예 | 순간 기억·그림 찾기 아이콘. 예: 돋보기와 그림 카드 | 요청 |
-| `icons/game_07.webp` | 512×512 | 예 | 순서·숫자 기억 아이콘. 예: 차례로 불이 켜지는 등불이나 징검다리. 숫자는 넣지 않음 | 요청 |
+| `icons/game_06.webp` | 512×512 | 예 | 순간 기억·그림 찾기 아이콘. 예: 돋보기와 그림 카드 | 완료 |
+| `icons/game_07.webp` | 512×512 | 예 | 순서·숫자 기억 아이콘. 예: 차례로 불이 켜지는 등불이나 징검다리. 숫자는 넣지 않음 | 완료 |
 
 같은 이름으로 덮어쓰면 바로 적용된다. 목록에서 48px 정도로 작게 보여도 `game_01~05`와 구별되어야 한다.
 
@@ -28,18 +28,18 @@ Claude가 필요한 그림을 적고 GPT가 만든다. 마지막 갱신: 2026-12
 
 | 도시 | 도시 그림 1280×720 | 엽서 1200×800 | 앱의 기념품 이름 | 상태 |
 |---|---|---|---|---|
-| 전주 | `cities/city_05.webp` | `postcards/postcard_05.webp` | 비빔밥 | 요청 |
-| 광주 | `cities/city_06.webp` | `postcards/postcard_06.webp` | 무등산수박 | 요청 |
-| 목포 | `cities/city_07.webp` | `postcards/postcard_07.webp` | 세발낙지 | 요청 |
-| 여수 | `cities/city_08.webp` | `postcards/postcard_08.webp` | 동백꽃 | 요청 |
-| 순천 | `cities/city_09.webp` | `postcards/postcard_09.webp` | 갈대 | 요청 |
-| 부산 | `cities/city_10.webp` | `postcards/postcard_10.webp` | 갈매기 | 요청 |
-| 경주 | `cities/city_11.webp` | `postcards/postcard_11.webp` | 금관 | 요청 |
-| 대구 | `cities/city_12.webp` | `postcards/postcard_12.webp` | 사과 | 요청 |
-| 안동 | `cities/city_13.webp` | `postcards/postcard_13.webp` | 하회탈 | 요청 |
-| 강릉 | `cities/city_14.webp` | `postcards/postcard_14.webp` | 커피 | 요청 |
-| 춘천 | `cities/city_15.webp` | `postcards/postcard_15.webp` | 닭갈비 | 요청 |
-| 서울(완주) | 이미 있음 | `postcards/postcard_01.webp` | 완주앨범 | 요청 |
+| 전주 | `cities/city_05.webp` | `postcards/postcard_05.webp` | 비빔밥 | 완료 |
+| 광주 | `cities/city_06.webp` | `postcards/postcard_06.webp` | 무등산수박 | 완료 |
+| 목포 | `cities/city_07.webp` | `postcards/postcard_07.webp` | 세발낙지 | 완료 |
+| 여수 | `cities/city_08.webp` | `postcards/postcard_08.webp` | 동백꽃 | 완료 |
+| 순천 | `cities/city_09.webp` | `postcards/postcard_09.webp` | 갈대 | 완료 |
+| 부산 | `cities/city_10.webp` | `postcards/postcard_10.webp` | 갈매기 | 완료 |
+| 경주 | `cities/city_11.webp` | `postcards/postcard_11.webp` | 금관 | 완료 |
+| 대구 | `cities/city_12.webp` | `postcards/postcard_12.webp` | 사과 | 완료 |
+| 안동 | `cities/city_13.webp` | `postcards/postcard_13.webp` | 하회탈 | 완료 |
+| 강릉 | `cities/city_14.webp` | `postcards/postcard_14.webp` | 커피 | 완료 |
+| 춘천 | `cities/city_15.webp` | `postcards/postcard_15.webp` | 닭갈비 | 완료 |
+| 서울(완주) | 이미 있음 | `postcards/postcard_01.webp` | 완주앨범 | 완료 |
 
 순서대로 만들면 된다. 앞쪽 도시부터 이용자에게 먼저 보인다.
 
@@ -47,7 +47,7 @@ Claude가 필요한 그림을 적고 GPT가 만든다. 마지막 갱신: 2026-12
 
 | 파일 | 크기 | 투명 배경 | 사용 목적 | 상태 |
 |---|---|---|---|---|
-| `postcards/special_01.webp` ~ `special_04.webp` | 1200×800 | 아니요 | 한 주를 모두 참여하면 주는 엽서. 봄·여름·가을·겨울 산책길과 산들이 | 요청 |
+| `postcards/special_01.webp` ~ `special_04.webp` | 1200×800 | 아니요 | 한 주를 모두 참여하면 주는 엽서. 봄·여름·가을·겨울 산책길과 산들이 | 완료 |
 
 ## 보류: 시원의 결정을 기다림
 
