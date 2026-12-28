@@ -2,7 +2,7 @@
 
 하루 10분, 생활 속 게임 다섯 판을 즐기며 가상으로 대한민국을 한 바퀴 여행하는 비영리 모바일 웹 앱입니다. 가입과 광고 없이 이용하고 기록은 기기에 저장합니다.
 
-**현재 단계** · 시제품 v0.1 개발 중. 일일 게임 5종을 할 수 있고 이미지는 임시 그림입니다. 자세한 내용은 [진행 상황](docs/PROGRESS.md)에 있습니다. 첫 웹 공개 목표일은 2027년 6월 1일입니다.
+**현재 단계** · 시제품 v0.3. 일일 게임 7종을 할 수 있습니다. 자세한 내용은 [진행 상황](docs/PROGRESS.md)에 있습니다. 첫 웹 공개 목표일은 2027년 6월 1일입니다.
 
 ## 개발 전 읽을 문서
 
@@ -41,4 +41,4 @@ npm run assets   # 이미지 이름과 크기 검사
 npm run build    # 배포 파일을 dist/에 만들기
 ```
 
-개발 문서: [구조](docs/ARCHITECTURE.md) · [데이터](docs/DATABASE.md) · [게임 세부 규칙](docs/GAME_RULES.md) · [이미지 상태](docs/ASSET_STATUS.md) · [진행 상황](docs/PROGRESS.md)
+개발 문서: [구조](docs/ARCHITECTURE.md) · [데이터](docs/DATABASE.md) · [게임 세부 규칙](docs/GAME_RULES.md) · [이미지 상태](docs/ASSET_STATUS.md) · [이미지 요청](docs/ASSET_REQUEST.md) · [진행 상황](docs/PROGRESS.md)

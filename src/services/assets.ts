@@ -10,6 +10,7 @@ export const PATHS = {
   item: (id: ItemId) => `items/${id}.webp`,
   city: (n: number) => `cities/city_${two(n)}.webp`,
   postcard: (n: number) => `postcards/postcard_${two(n)}.webp`,
+  special: (n: number) => `postcards/special_${two(n)}.webp`,
 }
 /** 시제품에 필요한 전체 목록과 규격. npm run assets와 시험에서 쓴다. */
 export const REQUIRED: [path: string, width: number, height: number][] = [
@@ -21,4 +22,10 @@ export const REQUIRED: [path: string, width: number, height: number][] = [
   ...[1, 2, 3, 4].map(n => [PATHS.city(n), 1280, 720] as [string, number, number]),
   ...[2, 3, 4].map(n => [PATHS.postcard(n), 1200, 800] as [string, number, number]),
   ['icons/app_192.png', 192, 192], ['icons/app_512.png', 512, 512],
+]
+/** docs/ASSET_REQUEST.md에 요청한 그림. 아직 없어도 되고, 들어오면 규격을 검사한다. 앱에서 쓰기 시작하면 REQUIRED로 옮긴다. */
+export const REQUESTED: [path: string, width: number, height: number][] = [
+  ...[5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(n => [PATHS.city(n), 1280, 720] as [string, number, number]),
+  ...[1, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(n => [PATHS.postcard(n), 1200, 800] as [string, number, number]),
+  ...[1, 2, 3, 4].map(n => [PATHS.special(n), 1200, 800] as [string, number, number]),
 ]
