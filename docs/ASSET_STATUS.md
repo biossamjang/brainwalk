@@ -1,23 +1,17 @@
 # 이미지 상태
 
-[이미지 명세](ASSET_SPEC.md)의 시제품 목록 29개가 모두 **임시 그림**이다. Claude가 도형 코드로 직접 그렸으며 외부 그림이나 글꼴을 쓰지 않았다. 2026-12-28.
-
-완성 그림으로 바꾸는 방법:
-
-1. `public/assets/`의 같은 경로에 같은 이름과 크기로 덮어쓴다. 코드는 고치지 않는다.
-2. `npm run assets`로 이름과 크기를 검사한다.
-3. 아래 표의 상태, 만든 도구, 사용 권한을 고친다.
+[이미지 명세](ASSET_SPEC.md) 기준 총 35개. 2026-12-28 기존 29개 교체 및 상품 6개 추가. 외부 사진·글꼴은 사용하지 않았다. 풍경과 엽서는 창작 일러스트다.
 
 | 묶음 | 개수 | 상태 | 만든 이·도구 | 사용 권한 |
 |---|---:|---|---|---|
-| `backgrounds/bg_home` | 1 | 임시 | Claude, 도형 | 직접 제작 |
-| `characters/sandeul_*` | 3 | 임시 | Claude, 도형 | 직접 제작 |
-| `icons/game_01~05` | 5 | 임시 | Claude, 도형 | 직접 제작 |
-| `icons/*.svg` | 5 | 임시 | Claude, 도형 | 직접 제작 |
-| `items/*` | 6 | 임시 | Claude, 도형 | 직접 제작 |
-| `cities/city_01~04` | 4 | 임시 | Claude, 도형 | 직접 제작 |
-| `postcards/postcard_02~04` | 3 | 임시 | Claude, 도형 | 직접 제작 |
-| `icons/app_192·512` | 2 | 임시 | Claude, 도형 | 직접 제작 |
+| `backgrounds/bg_home` | 1 | 제작 완료 | GPT, ImageGen | 프로젝트용 생성 이미지 |
+| `characters/sandeul_*` | 3 | 제작 완료 | GPT, ImageGen | 프로젝트용 생성 이미지 |
+| `icons/game_01~05` | 5 | 제작 완료 | GPT, ImageGen | 프로젝트용 생성 이미지 |
+| `icons/*.svg` | 5 | 제작 완료 | GPT, SVG | 직접 제작 |
+| `items/*` | 12 | 제작 완료 | GPT, ImageGen | 프로젝트용 생성 이미지 |
+| `cities/city_01~04` | 4 | 제작 완료 | GPT, ImageGen | 프로젝트용 생성 이미지 |
+| `postcards/postcard_02~04` | 3 | 제작 완료 | GPT, ImageGen | 프로젝트용 생성 이미지 |
+| `icons/app_192·512` | 2 | 제작 완료 | GPT, ImageGen | 프로젝트용 생성 이미지 |
 
 ## 그릴 때 참고할 화면 정보
 
