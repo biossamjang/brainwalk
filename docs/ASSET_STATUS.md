@@ -9,7 +9,7 @@
 | `icons/game_01~05` | 5 | 제작 완료 | GPT, ImageGen | 프로젝트용 생성 이미지 |
 | `icons/game_06~07` | 2 | 제작 완료 | GPT, ImageGen | 프로젝트용 생성 이미지 |
 | `icons/game_08~09` | 2 | 제작 완료 | GPT, ImageGen | 프로젝트용 생성 이미지 |
-| `icons/game_13` | 1 | **임시** | Claude, 도형 | 직접 제작. GPT 그림으로 교체 필요 |
+| `icons/game_13` | 1 | 제작 완료 | GPT, ImageGen | 프로젝트용 생성 이미지 |
 | `icons/*.svg` | 5 | 제작 완료 | GPT, SVG | 직접 제작 |
 | `items/*` | 20 | 제작 완료 | GPT, ImageGen | 프로젝트용 생성 이미지 |
 | `cities/city_01~15` | 15 | 제작 완료 | GPT, ImageGen | 프로젝트용 생성 이미지 |
