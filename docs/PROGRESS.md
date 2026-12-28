@@ -22,6 +22,12 @@
 - [ ] 실제 기기의 음성 안내
 - [ ] 저장 공간이 부족한 기기, 앱 업데이트 전후의 기록 유지
 
+## 배포
+
+`main`에 합치면 GitHub Actions가 시험을 돌리고 통과한 것만 https://biossamjang.github.io/brainwalk/ 에 올린다. 저장소 설정의 Pages에서 Source를 GitHub Actions로 한 번 바꿔야 한다.
+
+- [ ] 정식 공개 때 `index.html`의 `noindex`를 지운다.
+
 ## 다음 일
 
 - [ ] 시원: 휴대폰 시험, 청기백기 시간과 카드 보여 주는 시간 결정
