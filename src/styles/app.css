@@ -92,3 +92,6 @@ section { display: grid; gap: var(--bw-gap); } .album { display: grid; gap: 16px
 @media (max-width: 340px) { :root.big .shelf .goods > span { font-size: .9em; letter-spacing: -.06em; } }
 .tune { position: absolute; top: var(--bw-gutter); right: var(--bw-gutter); min-height: 48px; padding: 4px 12px; background: #fffdf5e8; font-size: 1rem; white-space: nowrap; } .tune[aria-checked=true] { background: var(--bw-soft); font-weight: 700; }
 :root.big .tune { top: calc(var(--bw-gutter) + 58px); }
+.route [aria-current=step] { background: var(--bw-soft); box-shadow: 0 0 0 6px var(--bw-soft); border-radius: 4px; }
+.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; } .thumbs button { display: grid; gap: 2px; align-content: start; padding: 4px; font-size: 1rem; background: #fff; border-color: var(--bw-line); min-width: 0; } .thumbs img { width: 100%; aspect-ratio: 3/2; object-fit: cover; border-radius: 6px; } .thumbs [aria-pressed=true] { border: 4px solid var(--bw-primary); padding: 1px; font-weight: 700; }
+.postcard img { aspect-ratio: 3/2; object-fit: cover; }

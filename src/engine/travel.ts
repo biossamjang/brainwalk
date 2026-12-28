@@ -1,6 +1,4 @@
 export interface Stop { kind: 'city' | 'rest'; id: string; name: string; at: number; item: string }
-/** 시제품 v0.1은 대전까지만 보상을 준다. 범위를 넓히면 쌓아 둔 거리의 보상이 그때 지급된다. */
-export const REWARD_LIMIT_KM = 70
 /** 기획안 06장의 가상 거리. id의 번호는 ASSET_SPEC의 도시 번호와 같다(서울 01, 춘천 15). */
 export const LEGS: [id: string, name: string, km: number, item: string][] = [
   ['city_02', '수원', 10, '화성'], ['city_03', '천안', 20, '호두과자'], ['city_04', '대전', 40, '우주기념품'],
@@ -11,6 +9,8 @@ export const LEGS: [id: string, name: string, km: number, item: string][] = [
 ]
 export const SNACKS = ['군밤', '호떡', '어묵', '옥수수', '감자구이', '식혜']
 export const TOTAL_KM = LEGS.reduce((a, l) => a + l[2], 0)
+/** 보상을 주는 마지막 거리. 넓히면 쌓아 둔 거리의 보상이 다음 접속 때 지급된다. */
+export const REWARD_LIMIT_KM = TOTAL_KM
 
 /** 거리 순으로 늘어놓은 모든 도시와 휴게소 */
 export const STOPS: Stop[] = (() => {
@@ -34,3 +34,18 @@ export function position(km: number) {
   }
   return { from: '춘천', to: '서울', left: 0, ratio: 1, finished: true }
 }
+/**
+ * 주 7일 특별 엽서의 그림 번호(봄 1 ~ 겨울 4). 받은 순서대로, 그 주의 계절 그림을 먼저 주고
+ * 이미 있으면 아직 없는 다음 계절을 준다. 네 장을 모두 모은 뒤에는 그 주의 계절을 다시 준다.
+ * 보상 장부만 보고 정하므로 예전 기록과 백업에도 그대로 적용된다.
+ */
+export function seasonCards(mondays: string[]): Map<string, number> {
+  const out = new Map<string, number>()
+  for (const day of [...new Set(mondays)].sort()) {
+    const now = Math.floor(((Number(day.slice(5, 7)) + 9) % 12) / 3), have = new Set(out.values())
+    const next = [0, 1, 2, 3].map(i => (now + i) % 4 + 1).find(n => !have.has(n))
+    out.set(day, next ?? now + 1)
+  }
+  return out
+}
+export const SEASONS = ['봄', '여름', '가을', '겨울']
