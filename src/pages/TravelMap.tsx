@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { useApp } from '../services/store'
 import { PATHS } from '../services/assets'
 import { Picture } from '../components/ui'
-import { LEGS, TOTAL_KM, position } from '../engine/travel'
-import { CardPicture, Postcard, cityCard, specialCards, type Card } from './Result'
+import { LEGS, REST_CARDS, TOTAL_KM, position } from '../engine/travel'
+import { CardPicture, Postcard, cityCard, restCards, specialCards, type Card } from './Result'
 
 const CITIES = LEGS.reduce<{ id: string; name: string; at: number }[]>((a, [id, name, leg]) => [...a, { id, name: id === 'city_01' ? '서울 완주' : name, at: (a.at(-1)?.at ?? 0) + leg }], [{ id: 'city_01', name: '서울', at: 0 }])
 /** 고른 엽서 한 장은 크게, 나머지는 작은 그림으로 보여 준다 */
@@ -30,6 +30,7 @@ export function TravelMap() {
     <button className="secondary" aria-expanded={all} onClick={() => setAll(!all)}>{all ? '가까운 도시만 보기' : '여행길 모두 보기'}</button>
     <Album title="추억 앨범" total={LEGS.length} cards={cards} empty="수원에 도착하면 첫 엽서를 받아요." />
     <Album title="계절 엽서" total={4} cards={specialCards(rewards)} empty="한 주에 7일을 모두 걸으면 계절 엽서를 받아요. 쉬어도 거리는 줄지 않아요." />
+    <Album title="휴게소 그림" total={REST_CARDS.length} cards={restCards(rewards)} empty="휴게소 세 곳을 지날 때마다 한 장씩 받아요." />
     {snacks.length > 0 && <p>휴게소에서 받은 간식: {[...bag].map(([t, n]) => (n > 1 ? `${t} ${n}개` : t)).join(', ')}</p>}
     {gifts.length > 0 && <p>주간 선물: {gifts.map(([t, n]) => `${t} ${n}개`).join(', ')}</p>}</main>
 }

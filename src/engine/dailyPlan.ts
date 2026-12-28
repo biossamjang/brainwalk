@@ -4,7 +4,7 @@ import { pick, type Rng } from './random'
 
 const THEME: Record<number, GameId[]> = {
   1: ['G02', 'G04', 'G03'], 2: ['G02', 'G04', 'G03'],
-  3: ['G05', 'G06', 'G08', 'G09'], 4: ['G05', 'G06', 'G08', 'G09'],
+  3: ['G05', 'G06', 'G08', 'G09', 'G13'], 4: ['G05', 'G06', 'G08', 'G09', 'G13'],
   5: ['G01', 'G07', 'G04'], 6: ['G01', 'G07', 'G04'],
 }
 export interface History {

@@ -49,3 +49,7 @@ export function seasonCards(mondays: string[]): Map<string, number> {
   return out
 }
 export const SEASONS = ['봄', '여름', '가을', '겨울']
+/** 휴게소 세 곳마다 한 장씩 주는 그림 카드. 카드가 없는 휴게소면 0. 장부를 따로 두지 않고 휴게소 순서로 정한다. */
+export const REST_CARDS = ['군밤', '호떡', '어묵', '옥수수', '감자구이', '식혜', '호숫가', '바다', '단풍', '별밤']
+const RESTS = STOPS.filter(s => s.kind === 'rest').map(s => s.id)
+export const restCardNo = (id: string) => { const n = RESTS.indexOf(id) + 1; return n > 0 && n % 3 === 0 ? n / 3 : 0 }
