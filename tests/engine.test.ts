@@ -4,7 +4,7 @@ import { answerOffer, applyFirstTry, newLevel } from '../src/engine/difficulty'
 import { TUNE_NAMES, mix, tuneNotes, tuneSeconds } from '../src/engine/tunes'
 import { makeDailyPlan } from '../src/engine/dailyPlan'
 import { seeded } from '../src/engine/random'
-import { LEGS, STOPS, TOTAL_KM, position, reached } from '../src/engine/travel'
+import { LEGS, STOPS, TOTAL_KM, position, reached, seasonCards } from '../src/engine/travel'
 import { DAILY_MIN, DAILY_V01, DAILY_V10 } from '../src/games/catalog'
 import { fitSize, isNeighbor, makePath, tapPath } from '../src/games/path'
 import { makeChange, isRightChange } from '../src/games/change'
@@ -61,9 +61,14 @@ describe('여행', () => {
     expect(STOPS.filter(s => s.kind === 'city').length).toBe(15)
     expect(STOPS.filter(s => s.kind === 'rest').length).toBe(31)
   })
-  it('지난 지점을 순서대로 돌려주고, 시제품은 대전에서 멈춘다', () => {
-    expect(reached(120, 1200).map(s => s.id)).toEqual(['city_02', 'city_03', 'rest60', 'city_04', 'rest100', 'city_05'])
-    expect(reached(500).at(-1)!.id).toBe('city_04')
+  it('지난 지점을 순서대로 돌려주고, 완주까지 모두 준다', () => {
+    expect(reached(120).map(s => s.id)).toEqual(['city_02', 'city_03', 'rest60', 'city_04', 'rest100', 'city_05'])
+    expect(reached(5000).length).toBe(STOPS.length); expect(reached(5000).at(-1)!.id).toBe('city_01'); expect(reached(1199).some(s => s.id === 'city_01')).toBe(false)
+  })
+  it('계절 엽서는 그 주의 계절부터, 겹치지 않게 네 장을 모은다', () => {
+    const weeks = ['2027-01-25', '2027-02-01', '2027-02-08', '2027-02-15', '2027-02-22', '2027-07-05']
+    expect([...seasonCards([...weeks].reverse()).values()]).toEqual([4, 1, 2, 3, 4, 2])
+    expect(['2027-03-01', '2027-06-07', '2027-09-06', '2027-12-06', '2027-01-04'].map(d => seasonCards([d]).get(d))).toEqual([1, 2, 3, 4, 4])
   })
   it('도시 번호는 이미지 명세와 같다', () => { expect(LEGS[13]!.slice(0, 2)).toEqual(['city_15', '춘천']); expect(LEGS[14]!.slice(0, 2)).toEqual(['city_01', '서울']) })
   it('현재 위치', () => { expect(position(10)).toMatchObject({ from: '수원', to: '천안', left: 20 }); expect(position(1200).finished).toBe(true) })

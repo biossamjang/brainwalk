@@ -101,3 +101,20 @@ it('상품 12종 때 3단계가 끝이던 이용자는 기록을 그대로 두�
   expect(h).toEqual(['none', 'none', 'none', 'none', 'offerUp'])
   expect(answerOffer((await db.get('levels', ['u', 'G02', 'base']))!, true, maxLevelOf('G02')).level).toBe(4)
 })
+it('대전에서 멈춰 있던 거리의 보상은 다음 접속 때 한 번만 지급된다', async () => {
+  const db = await fresh(), stops = async () => (await db.getAll('rewards')).filter(r => r.type === 'city' || r.type === 'rest').map(r => r.target).sort()
+  // 예전 앱: 130km를 걸었지만 대전(70km)까지만 받음
+  await db.put('travel', { userId: 'u', round: 1, km: 130 })
+  await db.put('rewards', { userId: 'u', type: 'game', period: '2027-01-04', target: 'G01', km: 130, item: '', at: 1 })
+  for (const [type, target] of [['city', 'city_02'], ['city', 'city_03'], ['rest', 'rest60'], ['city', 'city_04']] as const) await db.put('rewards', { userId: 'u', type, period: 'round1', target, km: 0, item: '', at: 1 })
+  const got = await visit(db, 'u', '2027-01-20')
+  expect(got.map(r => r.target)).toEqual(['app', 'rest100', 'city_05'])
+  expect(await visit(db, 'u', '2027-01-20')).toEqual([]); expect((await stops()).length).toBe(6)
+  expect(await km(db)).toBe(131); expect(() => parseBackup('{}')).toThrow()
+})
+it('1,200km를 채우면 서울 완주 보상을 한 번 받고, 거리는 계속 쌓인다', async () => {
+  const db = await fresh()
+  await db.put('travel', { userId: 'u', round: 1, km: 1199 })
+  expect((await visit(db, 'u', '2027-05-01')).at(-1)).toMatchObject({ type: 'city', target: 'city_01', item: '완주앨범' })
+  expect((await visit(db, 'u', '2027-05-02')).map(r => r.type)).toEqual(['visit']); expect(await km(db)).toBe(1201)
+})
