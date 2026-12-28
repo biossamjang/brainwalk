@@ -13,6 +13,7 @@ import { sequenceGame } from './views/SequenceView'
 import { proverbGame } from './views/ProverbView'
 import { initialGame } from './views/InitialView'
 import { groupGame } from './views/GroupView'
+import { waterGame } from './views/WaterView'
 
 export interface ViewProps<P, S> {
   problem: P
@@ -47,7 +48,7 @@ export interface GameDef<P = any, S = any> {
   solution(p: P): ReactNode
   View: ComponentType<ViewProps<P, S>>
 }
-const DEFS: Partial<Record<GameId, GameDef>> = { G01: pathGame, G02: shopGame, G03: changeGame, G04: cardGame, G05: flagGame, G06: glanceGame, G07: sequenceGame, G08: proverbGame, G09: initialGame, G13: groupGame }
+const DEFS: Partial<Record<GameId, GameDef>> = { G01: pathGame, G02: shopGame, G03: changeGame, G04: cardGame, G05: flagGame, G06: glanceGame, G07: sequenceGame, G08: proverbGame, G09: initialGame, G13: groupGame, G10: waterGame }
 export const PLAYABLE = Object.keys(DEFS) as GameId[]
 export const defOf = (id: GameId): GameDef => DEFS[id]!
 export const modesOf = (id: GameId) => Object.keys(defOf(id).modes ?? { base: '' })

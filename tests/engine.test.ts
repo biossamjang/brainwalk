@@ -4,6 +4,7 @@ import { answerOffer, applyFirstTry, newLevel } from '../src/engine/difficulty'
 import { TUNE_NAMES, mix, tuneNotes, tuneSeconds } from '../src/engine/tunes'
 import { DOUBLES, GROUPS } from '../src/games/data/groups'
 import { GROUP_LEVELS, makeGroup } from '../src/games/group'
+import { WATER_LEVELS, amount, full, makeWater, pour, solve, solved } from '../src/games/water'
 import { PROVERBS } from '../src/games/data/proverbs'
 import { LONG_WORDS, SHORT_WORDS } from '../src/games/data/words'
 import { INITIAL_LEVELS, initials, makeInitial } from '../src/games/initials'
@@ -238,4 +239,20 @@ describe('끼리끼리 묶기', () => {
 describe('최근 문제 피하기', () => {
   it('한 판과 이어지는 두 판에서 같은 속담이 나오지 않는다', () => { const r = seeded(7), got = Array.from({ length: 60 }, () => unseen('G08', () => makeProverb(1, r), fullProverb)).map(fullProverb)
     got.forEach((k, i) => expect(got.slice(Math.max(0, i - 9), i)).not.toContain(k)) })
+})
+describe('색 물 나누기', () => {
+  it('붓기 규칙: 같은 색 위나 빈 병에만, 자리만큼 옮긴다', () => {
+    const s = [[1, 2, 2], [1, 1, 2], [], [3, 3, 3, 3], [2]]
+    expect(amount(s, [0, 1])).toBe(1); expect(pour(s, [0, 1]).slice(0, 2)).toEqual([[1, 2], [1, 1, 2, 2]])
+    expect(amount(s, [0, 2])).toBe(2); expect(amount(s, [0, 3])).toBe(0); expect(amount(s, [3, 2])).toBe(0); expect(amount(s, [2, 0])).toBe(0); expect(amount(s, [0, 0])).toBe(0)
+    expect(s[0]).toEqual([1, 2, 2])
+  })
+  it('모든 문제를 풀 수 있고, 찾은 풀이가 실제로 끝까지 통한다', () => WATER_LEVELS.forEach(([colors, empty], i) => { for (let s = 0; s < 40; s++) {
+    const { bottles } = makeWater(i + 1, seeded(s)), n = new Map<number, number>()
+    expect(bottles.length).toBe(colors + empty); bottles.flat().forEach(c => n.set(c, (n.get(c) ?? 0) + 1)); expect(n.size).toBe(colors); n.forEach(v => expect(v).toBe(4)); expect(bottles.some(full)).toBe(false)
+    let now = bottles; for (const m of solve(bottles)!) { expect(amount(now, m)).toBeGreaterThan(0); now = pour(now, m) }
+    expect(solved(now)).toBe(true)
+  } }))
+  it('풀 수 없는 상태를 알아낸다', () => { expect(solve([[1, 2, 1, 2], [2, 1, 2, 1]])).toBeNull(); expect(solve([[1, 1, 1, 1], []])).toEqual([]) })
+  it('일일 추천에는 나오지 않는다', () => expect(DAILY_V10).not.toContain('G10'))
 })

@@ -3,6 +3,7 @@ import { useApp } from '../services/store'
 import { hush, speak } from '../services/speech'
 import { PATHS } from '../services/assets'
 import { Picture } from '../components/ui'
+import { gameOf } from '../games/catalog'
 import { defOf, howOf, nameOf } from '../games/registry'
 
 export function Play() {
@@ -30,7 +31,7 @@ export function Play() {
         <button className="primary" onClick={a.begin}>시작하기</button>
       </> : paused ? <div className="paused"><h2>잠시 멈췄어요</h2><p>{s.mode === 'day' ? '여기까지 한 내용은 이 기기에 저장돼 있어요.' : '준비되면 이어서 하세요.'}</p><button className="primary" onClick={() => setPaused(false)}>이어서 하기</button><button className="secondary" onClick={() => a.change({ music: !a.settings!.music })}>{a.settings!.music ? '배경음악 끄기' : '배경음악 켜기'}</button></div> : <>
         {s.total > 1 && <div className="progress"><span>{s.question + 1}/{s.total}</span>{Array.from({ length: s.total }, (_, i) => <i key={i} className={i < s.question ? 'done' : i === s.question ? 'now' : ''} />)}</div>}
-        {run.phase === 'solved' && <div className="guide good" role="status"><Picture path={PATHS.sandeul('happy')} /><p><b>잘하셨어요!</b>{run.tries === 1 ? ' 한 번에 해냈어요.' : ' 다시 해서 해냈어요.'}</p></div>}
+        {run.phase === 'solved' && <div className="guide good" role="status"><Picture path={PATHS.sandeul('happy')} /><p><b>잘하셨어요!</b>{!gameOf(s.gameId).daily ? '' : run.tries === 1 ? ' 한 번에 해냈어요.' : ' 다시 해서 해냈어요.'}</p></div>}
         {run.phase === 'hint' && <div className="guide" role="status"><Picture path={PATHS.sandeul('cheer')} /><p>{def.hint(run.problem)}</p></div>}
         {run.phase === 'solution' && <div className="guide" role="status"><Picture path={PATHS.sandeul('default')} /><p>{def.solution(run.problem)}</p></div>}
         <def.View key={`${s.id}-${s.question}`} problem={run.problem} state={run.view} phase={run.phase} retrying={run.tries > 0} paused={paused} noTimeLimit={a.settings!.noTimeLimit}

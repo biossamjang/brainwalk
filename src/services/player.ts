@@ -1,7 +1,7 @@
 import { addDays, koreanDay } from '../engine/clock'
 import { makeDailyPlan, type History } from '../engine/dailyPlan'
 import { newLevel, answerOffer } from '../engine/difficulty'
-import { DAILY_V10 } from '../games/catalog'
+import { DAILY_V10, gameOf } from '../games/catalog'
 import { unseen } from './recent'
 import { defOf, maxLevelOf, modesOf } from '../games/registry'
 import { openBrainwalk } from '../storage/db'
@@ -10,6 +10,7 @@ import type { GameId, PlayMode, Result, Reward, Run, Session, Settings } from '.
 
 const defaults = (userId: string): Settings => ({ userId, bigText: false, sound: false, music: true, call: true, noTimeLimit: false, fixLevel: false, favorites: [], practiced: false })
 export const database = openBrainwalk()
+/** 한 판의 문제 수. 자유 전용 게임은 한 문제가 길어 하나만 낸다. */
 export const QUESTIONS = 3
 /** crypto.randomUUID는 https에서만 된다. 같은 와이파이의 휴대폰으로 시험할 때를 위해 직접 만든다. */
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('')
@@ -68,7 +69,7 @@ export async function newSession(userId: string, mode: PlayMode, gameId: GameId,
   const gameMode = chosen ?? (await nextMode(gameId))
   const run = newRun(gameId, level ?? (mode === 'practice' ? 1 : await levelOf(userId, gameId, gameMode)), gameMode)
   const id = newId()
-  return { id, userId, mode, gameId, gameMode, day: today(), question: 0, total: mode === 'practice' ? 1 : QUESTIONS, run, done: false, updatedAt: Date.now() }
+  return { id, userId, mode, gameId, gameMode, day: today(), question: 0, total: mode === 'practice' || !gameOf(gameId).daily ? 1 : QUESTIONS, run, done: false, updatedAt: Date.now() }
 }
 /** 자유 게임과 연습은 저장하지 않는다. */
 export async function saveSession(s: Session) { if (s.mode === 'day') await (await database).put('sessions', { ...s, updatedAt: Date.now() }) }
