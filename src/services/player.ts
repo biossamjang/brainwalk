@@ -1,8 +1,8 @@
-import { koreanDay } from '../engine/clock'
-import { makeDailyPlan } from '../engine/dailyPlan'
+import { addDays, koreanDay } from '../engine/clock'
+import { makeDailyPlan, type History } from '../engine/dailyPlan'
 import { newLevel, answerOffer } from '../engine/difficulty'
-import { DAILY_V01 } from '../games/catalog'
-import { defOf, maxLevelOf } from '../games/registry'
+import { DAILY_MIN } from '../games/catalog'
+import { defOf, maxLevelOf, modesOf } from '../games/registry'
 import { openBrainwalk } from '../storage/db'
 import { completeSession, getOrCreatePlan, saveAnswer, visit } from '../storage/progress'
 import type { GameId, PlayMode, Result, Reward, Run, Session, Settings } from '../types'
@@ -23,6 +23,15 @@ export interface Snapshot {
   /** 오늘 하다 만 판 */
   resume?: Session
 }
+/** 추천에 쓰는 기록: 최근 두 주의 오답률과 마지막으로 한 날 */
+export function historyOf(favorites: GameId[], results: Result[], rewards: Reward[]): History {
+  const wrongRate: History['wrongRate'] = {}, lastPlayed: History['lastPlayed'] = {}
+  const from = addDays(today(), -14), seen = new Map<GameId, [number, number]>()
+  for (const r of results) if (r.day >= from) { const c = seen.get(r.gameId) ?? [0, 0]; seen.set(r.gameId, [c[0] + (r.firstTryCorrect ? 0 : 1), c[1] + 1]) }
+  for (const [g, [bad, n]] of seen) wrongRate[g] = bad / n
+  for (const r of rewards) if (r.type === 'game') { const g = r.target as GameId; if (r.period > (lastPlayed[g] ?? '')) lastPlayed[g] = r.period }
+  return { favorites, wrongRate, lastPlayed }
+}
 export async function loadSnapshot(): Promise<Snapshot> {
   const db = await database, day = today()
   // 처음이면 이용자 ID를 만든다. 두 탭이 동시에 열려도 하나만 남는다.
@@ -31,24 +40,33 @@ export async function loadSnapshot(): Promise<Snapshot> {
   if (!settings) { settings = defaults(newId()); await tx.store.put(settings) }
   await tx.done
   const { userId } = settings
-  const plan = await getOrCreatePlan(db, userId, day, () => makeDailyPlan(day, DAILY_V01, { favorites: settings.favorites, wrongRate: {}, lastPlayed: {} }, Math.random))
+  const history = historyOf(settings.favorites, await db.getAll('results'), await db.getAll('rewards'))
+  const plan = await getOrCreatePlan(db, userId, day, () => makeDailyPlan(day, DAILY_MIN, history, Math.random))
   if (settings.practiced) await visit(db, userId, day)
   const [rewards, results, sessions, travel] = await Promise.all([db.getAll('rewards'), db.getAll('results'), db.getAll('sessions'), db.get('travel', userId)])
   const done = rewards.filter(r => r.type === 'game' && r.period === day).map(r => r.target as GameId)
   const resume = sessions.filter(s => s.mode === 'day' && s.day === day && !s.done && !done.includes(s.gameId)).sort((a, b) => b.updatedAt - a.updatedAt)[0]
   return { day, settings, games: plan.games, done, km: travel?.km ?? 0, rewards, results, resume }
 }
-export const newRun = (gameId: GameId, level: number): Run => {
-  const def = defOf(gameId), problem = def.make(level, Math.random)
+export const newRun = (gameId: GameId, level: number, gameMode: string): Run => {
+  const def = defOf(gameId), problem = def.make(level, Math.random, gameMode)
   return { level, problem, view: def.start(problem), phase: 'play', tries: 0, offer: 'none' }
 }
-export async function levelOf(userId: string, gameId: GameId) {
-  return Math.min((await (await database).get('levels', [userId, gameId, 'base']))?.level ?? 1, maxLevelOf(gameId))
+export async function levelOf(userId: string, gameId: GameId, gameMode: string) {
+  return Math.min((await (await database).get('levels', [userId, gameId, gameMode]))?.level ?? 1, maxLevelOf(gameId))
 }
-export async function newSession(userId: string, mode: PlayMode, gameId: GameId, level?: number): Promise<Session> {
-  const run = newRun(gameId, level ?? (mode === 'practice' ? 1 : await levelOf(userId, gameId)))
+/** 모드가 둘인 게임은 지난번에 하지 않은 모드를 낸다. */
+async function nextMode(gameId: GameId) {
+  const modes = modesOf(gameId)
+  if (modes.length === 1) return modes[0]!
+  const last = (await (await database).getAll('sessions')).filter(s => s.gameId === gameId).sort((a, b) => b.updatedAt - a.updatedAt)[0]
+  return modes.find(m => m !== last?.gameMode)!
+}
+export async function newSession(userId: string, mode: PlayMode, gameId: GameId, level?: number, chosen?: string): Promise<Session> {
+  const gameMode = chosen ?? (await nextMode(gameId))
+  const run = newRun(gameId, level ?? (mode === 'practice' ? 1 : await levelOf(userId, gameId, gameMode)), gameMode)
   const id = newId()
-  return { id, userId, mode, gameId, gameMode: 'base', day: today(), question: 0, total: mode === 'practice' ? 1 : QUESTIONS, run, done: false, updatedAt: Date.now() }
+  return { id, userId, mode, gameId, gameMode, day: today(), question: 0, total: mode === 'practice' ? 1 : QUESTIONS, run, done: false, updatedAt: Date.now() }
 }
 /** 자유 게임과 연습은 저장하지 않는다. */
 export async function saveSession(s: Session) { if (s.mode === 'day') await (await database).put('sessions', { ...s, updatedAt: Date.now() }) }

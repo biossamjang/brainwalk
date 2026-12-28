@@ -8,6 +8,8 @@ import { DAILY_MIN, DAILY_V01, DAILY_V10 } from '../src/games/catalog'
 import { fitSize, isNeighbor, makePath, tapPath } from '../src/games/path'
 import { makeChange, isRightChange } from '../src/games/change'
 import { CARD_LEVELS, makeCards } from '../src/games/cards'
+import { GLANCE_LEVELS, SEARCH_LEVELS, makeGlance, makeSearch } from '../src/games/glance'
+import { makeNumber, makeOrder, numberAnswer } from '../src/games/sequence'
 import { START, afterCommand, makeFlags, needed, press } from '../src/games/flags'
 import { isRightShop, makeShop, shopMaxLevel } from '../src/games/shopping'
 
@@ -112,5 +114,36 @@ describe('청기백기', () => {
   it('두 깃발 구령은 둘 다 눌러야 끝난다', () => {
     const c = { sides: ['blue' as const, 'white' as const], act: 'up' as const, not: false, text: '' }
     expect(press(c, [], { side: 'blue', act: 'up' })).toBe('more'); expect(press(c, ['blue'], { side: 'white', act: 'up' })).toBe('right')
+  })
+})
+describe('순간 기억·찾기', () => {
+  it('정답은 보기에 하나뿐이고, 물음표 자리의 그림이다', () => {
+    for (let l = 1; l <= 5; l++) for (let s = 0; s < 200; s++) {
+      const p = makeGlance(l, seeded(s))
+      expect(p.cells[p.ask]).toBe(p.answer); expect(p.cells.filter(Boolean).length).toBe(GLANCE_LEVELS[l - 1]![0])
+      expect(p.choices.length).toBe(GLANCE_LEVELS[l - 1]![2]); expect(new Set(p.choices).size).toBe(p.choices.length); expect(p.choices).toContain(p.answer)
+    }
+  })
+  it('찾을 그림의 수가 정확하다', () => {
+    for (let l = 1; l <= 5; l++) for (let s = 0; s < 200; s++) {
+      const p = makeSearch(l, seeded(s))
+      expect(p.cells.length).toBe(SEARCH_LEVELS[l - 1]![0]); expect(p.cells.filter(c => c === p.target).length).toBe(p.count)
+    }
+  })
+})
+describe('순서·숫자 기억', () => {
+  it('같은 칸과 숫자가 바로 이어지지 않는다', () => {
+    for (let l = 1; l <= 5; l++) for (let s = 0; s < 200; s++) {
+      const o = makeOrder(l, seeded(s)), n = makeNumber(l, seeded(s))
+      expect(o.order.every((x, i) => x !== o.order[i - 1] && x < o.pads)).toBe(true); expect(n.digits.every((x, i) => x !== n.digits[i - 1])).toBe(true)
+      if (n.reverse) expect(numberAnswer(n)).not.toEqual(n.digits)
+    }
+  })
+  it('거꾸로 누르기', () => expect(numberAnswer({ mode: 'number', digits: [3, 8, 1], reverse: true, ms: 1 })).toEqual([1, 8, 3]))
+})
+describe('추천 기록', () => {
+  it('좋아하는 게임, 많이 틀린 게임, 오래 쉰 게임이 들어간다', () => {
+    // 수요일: 주제 후보가 G05, G06뿐이라 나머지 셋이 기록으로 정해진다
+    for (let s = 0; s < 100; s++) expect(makeDailyPlan('2027-01-06', DAILY_MIN, { favorites: ['G04'], wrongRate: { G03: .8, G01: .2 }, lastPlayed: { G07: '2026-12-01', G02: '2027-01-05' } }, seeded(s)).slice(2)).toEqual(['G04', 'G03', 'G07'])
   })
 })

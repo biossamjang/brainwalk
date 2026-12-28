@@ -8,6 +8,8 @@ import { shopGame } from './views/ShopView'
 import { changeGame } from './views/ChangeView'
 import { cardGame } from './views/CardView'
 import { flagGame } from './views/FlagView'
+import { glanceGame } from './views/GlanceView'
+import { sequenceGame } from './views/SequenceView'
 
 export interface ViewProps<P, S> {
   problem: P
@@ -27,8 +29,10 @@ export interface ViewProps<P, S> {
   say(text: string): void
 }
 export interface GameDef<P = any, S = any> {
-  how: string
-  make(level: number, r: Rng): P
+  /** 모드가 둘인 게임만 적는다. 모드마다 난이도를 따로 기억하고, 보상은 게임당 하루 한 번이다. */
+  modes?: Record<string, string>
+  how: string | ((mode: string) => string)
+  make(level: number, r: Rng, mode: string): P
   start(p: P): S
   /** 힌트를 본 뒤 다시 풀 때의 상태 */
   retry(p: P): S
@@ -36,7 +40,11 @@ export interface GameDef<P = any, S = any> {
   solution(p: P): ReactNode
   View: ComponentType<ViewProps<P, S>>
 }
-const DEFS: Partial<Record<GameId, GameDef>> = { G01: pathGame, G02: shopGame, G03: changeGame, G04: cardGame, G05: flagGame }
+const DEFS: Partial<Record<GameId, GameDef>> = { G01: pathGame, G02: shopGame, G03: changeGame, G04: cardGame, G05: flagGame, G06: glanceGame, G07: sequenceGame }
 export const PLAYABLE = Object.keys(DEFS) as GameId[]
 export const defOf = (id: GameId): GameDef => DEFS[id]!
+export const modesOf = (id: GameId) => Object.keys(defOf(id).modes ?? { base: '' })
+/** 자유 게임과 기록에 쓰는 이름. 모드가 있으면 모드 이름을 쓴다. */
+export const nameOf = (id: GameId, mode = 'base') => defOf(id)?.modes?.[mode] ?? gameOf(id).name
+export const howOf = (id: GameId, mode: string) => { const h = defOf(id).how; return typeof h === 'string' ? h : h(mode) }
 export const maxLevelOf = (id: GameId) => (id === 'G02' ? shopMaxLevel() : gameOf(id).maxLevel)
