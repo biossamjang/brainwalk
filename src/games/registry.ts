@@ -16,7 +16,6 @@ import { groupGame } from './views/GroupView'
 import { waterGame } from './views/WaterView'
 import { mahjongGame } from './views/MahjongView'
 import { trioGame } from './views/TrioView'
-import type { Layout } from './data/mahjong'
 
 export interface ViewProps<P, S> {
   problem: P
@@ -45,7 +44,7 @@ export interface GameDef<P = any, S = any> {
   how: string | ((mode: string) => string)
   make(level: number, r: Rng, mode: string): P
   /** 판을 골라 하는 게임의 배치와 난이도 묶음. 화면을 꽉 채우고, 끝난 뒤의 안내도 View가 맡는다. */
-  board?: { bg: 'market' | 'mahjong'; layouts: Layout[]; unit: string; tiers: [name: string, from: number, to: number][] }
+  board?: { bg?: 'market' | 'mahjong'; names: string[]; /** 판의 크기를 알리는 말 */ note(n: number): string; Thumb: ComponentType<{ n: number }>; tiers: [name: string, from: number, to: number][] }
   /** 정해 둔 문제 가운데서 내는 게임은 문제의 이름을 돌려준다. 최근에 낸 문제를 피하는 데 쓴다. */
   key?(p: P): string
   start(p: P): S
@@ -64,5 +63,5 @@ export const nameOf = (id: GameId, mode = 'base') => defOf(id)?.modes?.[mode] ??
 export const howOf = (id: GameId, mode: string) => { const h = defOf(id).how; return typeof h === 'string' ? h : h(mode) }
 export const maxLevelOf = (id: GameId) => (id === 'G02' ? shopMaxLevel() : gameOf(id).maxLevel)
 /** 다 푼 판의 번호를 담는 설정 항목 */
-export const wonKey = (id: GameId): 'mahjong' | 'trio' => (id === 'G14' ? 'trio' : 'mahjong')
+export const wonKey = (id: GameId): 'mahjong' | 'trio' | 'water' => (id === 'G14' ? 'trio' : id === 'G10' ? 'water' : 'mahjong')
 export const wonOf = (s: Settings, id: GameId) => s[wonKey(id)]

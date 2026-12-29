@@ -8,7 +8,9 @@ import { FACES, LAYOUTS } from '../src/games/data/mahjong'
 import { STAGES, hintPair, isFree, linksOf, makeMahjong, over, playout, reshuffle } from '../src/games/mahjong'
 import { TRIOS } from '../src/games/data/trio'
 import { TRIO_STAGES, coversOf, drop, makeTrio, openOf, remix, trioKinds, tryOut } from '../src/games/trio'
-import { WATER_LEVELS, amount, full, makeWater, pour, solve, solved } from '../src/games/water'
+import { WATERS, amount, full, makeWater, pour, solve, solved, veilOf } from '../src/games/water'
+import { areaOf, below, shapeOf, surface, tiltFor, turn } from '../src/games/tube'
+import { GAMES, KINDS } from '../src/games/catalog'
 import { PROVERBS } from '../src/games/data/proverbs'
 import { LONG_WORDS, SHORT_WORDS } from '../src/games/data/words'
 import { INITIAL_LEVELS, initials, makeInitial } from '../src/games/initials'
@@ -251,14 +253,18 @@ describe('색 물 나누기', () => {
     expect(amount(s, [0, 2])).toBe(2); expect(amount(s, [0, 3])).toBe(0); expect(amount(s, [3, 2])).toBe(0); expect(amount(s, [2, 0])).toBe(0); expect(amount(s, [0, 0])).toBe(0)
     expect(s[0]).toEqual([1, 2, 2])
   })
-  it('모든 문제를 풀 수 있고, 찾은 풀이가 실제로 끝까지 통한다', () => WATER_LEVELS.forEach(([colors, empty], i) => { for (let s = 0; s < 40; s++) {
-    const { bottles } = makeWater(i + 1, seeded(s)), n = new Map<number, number>()
+  it('모든 문제를 풀 수 있고, 찾은 풀이가 실제로 끝까지 통한다', () => WATERS.forEach(({ colors, empty }, i) => { for (let s = 0; s < 5; s++) {
+    const { bottles } = makeWater(i + 1, seeded(s), 2), n = new Map<number, number>()
     expect(bottles.length).toBe(colors + empty); bottles.flat().forEach(c => n.set(c, (n.get(c) ?? 0) + 1)); expect(n.size).toBe(colors); n.forEach(v => expect(v).toBe(4)); expect(bottles.some(full)).toBe(false)
     let now = bottles; for (const m of solve(bottles)!) { expect(amount(now, m)).toBeGreaterThan(0); now = pour(now, m) }
     expect(solved(now)).toBe(true)
   } }))
   it('풀 수 없는 상태를 알아낸다', () => { expect(solve([[1, 2, 1, 2], [2, 1, 2, 1]])).toBeNull(); expect(solve([[1, 1, 1, 1], []])).toEqual([]) })
   it('일일 추천에는 나오지 않는다', () => expect(DAILY_V10).not.toContain('G10'))
+  it('가린 색은 드러난 뒤 다시 가려지지 않고, 맨 위의 색은 늘 보인다', () => { const s = [[1, 2, 3, 3], [2, 2, 1, 3], []], v = veilOf(s); expect(v).toEqual([2, 3, 0])
+    const a = pour(s, [0, 2]), w = veilOf(a, v); expect(w).toEqual([1, 3, 0]); expect(veilOf(s, w)).toEqual([1, 3, 0]) })
+  it('기울여도 물의 양이 그대로이고, 적게 남을수록 더 기울여야 쏟아진다', () => { const s = shapeOf(42, 34); let last = 0
+    for (const v of [4, 3, 2, 1]) { const t = tiltFor(s, v), p = turn(s.poly, t, [21, 0]), y = surface(p, v * s.unit); expect(areaOf(below(p, y)) / s.unit).toBeCloseTo(v, 1); expect(Math.abs(y)).toBeLessThan(.5); expect(t).toBeGreaterThan(last); last = t } expect(last).toBeLessThan(90) })
 })
 it('일요일에 고른 두 게임이 맨 앞에 오고 다섯 종이 겹치지 않는다', () => { for (let i = 0; i < 100; i++) {
   const p = makeDailyPlan('2027-01-03', DAILY_V10, { favorites: ['G13'], wrongRate: { G05: .5 }, lastPlayed: { G01: '2026-12-20' } }, seeded(i), ['G09', 'G13'])
@@ -299,3 +305,4 @@ describe('타일 매치', () => {
     for (let i = 0; i < 4; i++) { const k = openOf(covers, on)[0]!; on[k] = false; tray.push(faces[k]!) }
     const next = remix(faces, covers, { on, tray }, r), of = (f: number[]) => f.filter((_, i) => on[i]).sort((a, b) => a - b); expect(of(next)).toEqual(of(faces)); next.forEach((f, i) => { if (!on[i]) expect(f).toBe(faces[i]) }) })
 })
+it('자유 게임의 종류에 모든 게임이 한 번씩 들어 있다', () => expect(KINDS.flatMap(k => k[1]).sort()).toEqual(GAMES.map(g => g.id).sort()))

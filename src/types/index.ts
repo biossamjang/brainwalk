@@ -56,5 +56,7 @@ export interface Settings {
   effects: boolean; tiles: 'classic' | 'goods'; mahjong: number[]
   /** 다 푼 타일 매치 판. 0.12.0 전의 기록에는 없다. */
   trio: number[]
+  /** 다 푼 색 물 나누기 판. 0.13.0 전의 기록에는 없다. */
+  water: number[]
   favorites: GameId[]; practiced: boolean
 }

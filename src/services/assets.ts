@@ -33,4 +33,5 @@ export const REQUIRED: [path: string, width: number, height: number][] = [
 ]
 /** docs/ASSET_REQUEST.md에 요청한 그림. 아직 없어도 되고, 들어오면 규격을 검사한다. 앱에서 쓰기 시작하면 REQUIRED로 옮긴다. */
 export const REQUESTED: [path: string, width: number, height: number][] = [
+  ['backgrounds/bg_water.webp', 1080, 1920],
 ]

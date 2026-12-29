@@ -13,10 +13,14 @@ export const GAMES: GameInfo[] = [
   g('G08', '속담 완성', '2분', true, 5),
   g('G09', '초성 낱말', '2분', true, 5),
   g('G13', '끼리끼리 묶기', '2분', true, 5),
-  g('G10', '색 물 나누기', '3~5분', false, 7),
+  g('G10', '색 물 나누기', '3~5분', false, 30),
   g('G11', '마작 짝 맞추기', '5분', false, 24),
   g('G14', '타일 매치', '5분', false, 30),
   g('G12', '솔리테어', '자유', false, 5),
+]
+/** 자유 게임 화면에서 묶는 종류 */
+export const KINDS: [name: string, games: GameId[]][] = [
+  ['퍼즐', ['G10', 'G11', 'G14', 'G12']], ['기억', ['G01', 'G02', 'G04', 'G06', 'G07']], ['낱말', ['G08', 'G09', 'G13']], ['셈·반응', ['G03', 'G05']],
 ]
 export const gameOf = (id: GameId) => GAMES.find(x => x.id === id)!
 /** 시제품 v0.1의 일일 게임 */
