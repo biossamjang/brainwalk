@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { assetUrl } from '../services/assets'
 
 /** 그림이 없으면 fallback을 보여 준다. 그림이 없어도 모든 기능이 동작해야 한다. */
@@ -31,3 +31,5 @@ export const josa = (w: string, withBatchim: string, without: string) => {
   const c = w.charCodeAt(w.length - 1) - 0xac00
   return w + (c >= 0 && c < 11172 && c % 28 ? withBatchim : without)
 }
+/** 줄 수를 CSS에 알린다. 남은 높이를 줄마다 고르게 나누는 데 쓴다. */
+export const rows = (n: number) => ({ '--rows': Math.ceil(n) }) as CSSProperties

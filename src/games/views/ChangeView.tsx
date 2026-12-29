@@ -20,8 +20,7 @@ function View({ problem: p, state: s, phase, retrying, set, submit }: ViewProps<
     <Receipt p={p} />
     <p className="chosen" aria-live="polite"><span>고른 돈</span><b>{won(sum)}</b></p>
     <div className="cash">{CASH.filter(v => v < p.paid).map(v => <button key={v} className={v < 1000 ? 'coin' : ''} disabled={s.cash.length >= 40} onClick={() => set({ cash: [...s.cash, v] })}>{won(v)}</button>)}</div>
-    <div className="two"><button className="secondary" disabled={!sum} onClick={() => set({ cash: s.cash.slice(0, -1) })}>하나 취소</button><button className="secondary" disabled={!sum} onClick={() => set({ cash: [] })}>모두 취소</button></div>
-    <button className="primary" disabled={!sum} onClick={() => submit(isRightChange(p, s.cash), s)}>이만큼 드리기</button>
+    <div className="acts three"><button className="secondary" disabled={!sum} onClick={() => set({ cash: s.cash.slice(0, -1) })}>하나 취소</button><button className="secondary" disabled={!sum} onClick={() => set({ cash: [] })}>모두 취소</button><button className="primary" disabled={!sum} onClick={() => submit(isRightChange(p, s.cash), s)}>드리기</button></div>
   </>
 }
 export const changeGame: GameDef<ChangeProblem, S> = {
