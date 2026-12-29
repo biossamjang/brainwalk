@@ -165,3 +165,4 @@ section { display: grid; gap: var(--bw-gap); } .album { display: grid; gap: 16px
 .big .tools button { gap: 4px; } .big .tools em { min-width: 20px; height: 20px; font-size: .8rem; }
 .tools svg { flex: none; } @media (max-width: 350px) { .trio .tools svg { display: none; } }
 .G14 .tools button:disabled { opacity: .65; } .G14 .tools button { gap: 4px; } .G14 .tools svg { width: 21px; height: 21px; }
+.tiers { grid-template-columns: repeat(3, 1fr); } .tiers button { display: grid; justify-items: center; padding: 6px 2px; line-height: 1.25; } .tiers small { font-size: .95rem; font-weight: 400; }
