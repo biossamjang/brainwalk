@@ -6,6 +6,8 @@ import { DOUBLES, GROUPS } from '../src/games/data/groups'
 import { GROUP_LEVELS, makeGroup } from '../src/games/group'
 import { FACES, LAYOUTS } from '../src/games/data/mahjong'
 import { STAGES, hintPair, isFree, linksOf, makeMahjong, over, playout, reshuffle } from '../src/games/mahjong'
+import { TRIOS } from '../src/games/data/trio'
+import { TRIO_STAGES, coversOf, drop, makeTrio, openOf, remix, trioKinds, tryOut } from '../src/games/trio'
 import { WATER_LEVELS, amount, full, makeWater, pour, solve, solved } from '../src/games/water'
 import { PROVERBS } from '../src/games/data/proverbs'
 import { LONG_WORDS, SHORT_WORDS } from '../src/games/data/words'
@@ -281,4 +283,19 @@ describe('마작 짝 맞추기', () => {
     expect(Array.from({ length: 300 }, () => playout(n.faces, links, n.gone, r)).some(Boolean)).toBe(true) })
   it('막힌 패는 집을 수 없다', () => { const s = [{ x: 0, y: 0, z: 0 }, { x: 2, y: 0, z: 0 }, { x: 4, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }], l = linksOf(s), g = (...x: number[]) => (i: number) => x.includes(i)
     expect(l.map(x => isFree(x, g()))).toEqual([false, false, true, true]); expect(isFree(l[1]!, g(2))).toBe(true); expect(isFree(l[0]!, g(3))).toBe(true) })
+})
+describe('타일 매치', () => {
+  it('판마다 3의 배수이고, 위층은 네 귀퉁이가 모두 받쳐진다', () => TRIOS.forEach(({ name, spots }) => {
+    expect(spots.length % 3, name).toBe(0); expect(Math.max(...spots.map(s => s.x)), name).toBeLessThanOrEqual(14); expect(Math.max(...spots.map(s => s.y)), name).toBeLessThanOrEqual(12); expect(new Set(spots.map(s => `${s.x},${s.y},${s.z}`)).size).toBe(spots.length)
+    spots.filter(s => s.z).forEach(a => { for (const dx of [-1, 1]) for (const dy of [-1, 1]) expect(spots.some(b => b.z === a.z - 1 && b.x === a.x + dx && b.y === a.y + dy), name).toBe(true) })
+  }))
+  it('바구니: 같은 그림끼리 붙고 셋이면 비운다', () => { const eq = (a: number, b: number) => a === b
+    expect(drop([1, 2, 1].sort(), 1, eq)).toEqual({ full: [1, 1, 1, 2], tray: [2], hit: [1, 1, 1] }); expect(drop([1, 2], 1, eq)).toEqual({ full: [1, 1, 2], tray: [1, 1, 2], hit: [] }) })
+  it('그림은 셋씩 있고, 만든 순서대로 담으면 넘치지 않는다', () => { for (let n = 1; n <= TRIO_STAGES; n++) { const r = seeded(n), covers = coversOf(TRIOS[n - 1]!), { faces } = makeTrio(n, r, 3), c = new Map<number, number>()
+    expect(faces.length).toBe(covers.length); faces.forEach(f => c.set(f, (c.get(f) ?? 0) + 1)); c.forEach(v => expect(v % 3).toBe(0)); expect(c.size).toBeLessThanOrEqual(trioKinds(n, covers.length)) } })
+  it('모든 판을 실제로 끝까지 비울 수 있다', () => { for (let n = 1; n <= TRIO_STAGES; n++) { const r = seeded(n + 50), covers = coversOf(TRIOS[n - 1]!), start = { on: covers.map(() => true), tray: [] }, { faces } = makeTrio(n, r, 3)
+    let ok = false; for (let i = 0; i < 1500 && !ok; i++) ok = tryOut(faces, covers, start, r, i % 2 ? 1 : .93); expect(ok, `${n}판`).toBe(true) } }, 60000)
+  it('섞어도 남은 그림이 같고 바구니는 그대로다', () => { const r = seeded(9), covers = coversOf(TRIOS[14]!), { faces } = makeTrio(15, r, 2), on = covers.map(() => true), tray: number[] = []
+    for (let i = 0; i < 4; i++) { const k = openOf(covers, on)[0]!; on[k] = false; tray.push(faces[k]!) }
+    const next = remix(faces, covers, { on, tray }, r), of = (f: number[]) => f.filter((_, i) => on[i]).sort((a, b) => a - b); expect(of(next)).toEqual(of(faces)); next.forEach((f, i) => { if (!on[i]) expect(f).toBe(faces[i]) }) })
 })

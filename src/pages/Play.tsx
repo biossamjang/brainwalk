@@ -23,7 +23,7 @@ export function Play() {
   const tail = s.mode === 'practice' ? ' 연습' : s.mode === 'free' ? ' 자유' : ''
   const last = s.question + 1 >= s.total
   // 판이 있는 게임은 화면을 꽉 채우고, 끝난 뒤의 안내도 직접 보여 준다
-  if (def.stages && !paused) return <div className="stagegame"><def.View key={s.id + s.run.level + s.updatedAt} problem={run.problem} state={run.view} phase={run.phase} retrying={false} paused={false} noTimeLimit set={a.setView} submit={a.submit} useHelp={a.help} remake={a.remake} say={() => {}} call={() => {}} pause={() => setPaused(true)} /></div>
+  if (def.board && !paused) return <div className={`stagegame ${s.gameId}`}><def.View key={s.id + s.run.level + s.updatedAt} problem={run.problem} state={run.view} phase={run.phase} retrying={false} paused={false} noTimeLimit set={a.setView} submit={a.submit} useHelp={a.help} remake={a.remake} say={() => {}} call={() => {}} pause={() => setPaused(true)} /></div>
   return <>
     <header className="playbar"><h1>{name}{tail}</h1>{!a.intro && !paused && <button onClick={() => setPaused(true)}>일시정지</button>}<button onClick={() => void a.leave()}>나가기</button></header>
     <main>
@@ -31,7 +31,7 @@ export function Play() {
         <div className="guide"><Picture path={PATHS.sandeul('default')} /><p>{how}</p></div>
         <p>{s.mode === 'practice' ? '연습 한 문제예요. 틀려도 괜찮아요.' : `${s.total}문제 · ${run.level}단계`}</p>
         <button className="primary" onClick={a.begin}>시작하기</button>
-      </> : paused ? <div className="paused"><h2>잠시 멈췄어요</h2><p>{s.mode === 'day' || def.stages ? '여기까지 한 내용은 이 기기에 저장돼 있어요.' : '준비되면 이어서 하세요.'}</p><button className="primary" onClick={() => setPaused(false)}>이어서 하기</button><button className="secondary" onClick={() => a.change({ music: !a.settings!.music })}>{a.settings!.music ? '배경음악 끄기' : '배경음악 켜기'}</button></div> : <>
+      </> : paused ? <div className="paused"><h2>잠시 멈췄어요</h2><p>{s.mode === 'day' || def.board ? '여기까지 한 내용은 이 기기에 저장돼 있어요.' : '준비되면 이어서 하세요.'}</p><button className="primary" onClick={() => setPaused(false)}>이어서 하기</button><button className="secondary" onClick={() => a.change({ music: !a.settings!.music })}>{a.settings!.music ? '배경음악 끄기' : '배경음악 켜기'}</button></div> : <>
         {s.total > 1 && <div className="progress"><span>{s.question + 1}/{s.total}</span>{Array.from({ length: s.total }, (_, i) => <i key={i} className={i < s.question ? 'done' : i === s.question ? 'now' : ''} />)}</div>}
         {run.phase === 'solved' && <div className="guide good" role="status"><Picture path={PATHS.sandeul('happy')} /><p><b>잘하셨어요!</b>{!gameOf(s.gameId).daily ? '' : run.tries === 1 ? ' 한 번에 해냈어요.' : ' 다시 해서 해냈어요.'}</p></div>}
         {run.phase === 'hint' && <div className="guide" role="status"><Picture path={PATHS.sandeul('cheer')} /><p>{def.hint(run.problem)}</p></div>}

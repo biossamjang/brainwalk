@@ -8,7 +8,7 @@ import { openBrainwalk } from '../storage/db'
 import { completeSession, getOrCreatePlan, repickPlan, saveAnswer, visit } from '../storage/progress'
 import type { GameId, PlayMode, Result, Reward, Run, Session, Settings } from '../types'
 
-const defaults = (userId: string): Settings => ({ userId, bigText: false, sound: false, music: true, call: true, effects: true, tiles: 'classic', mahjong: [], noTimeLimit: false, fixLevel: false, favorites: [], practiced: false })
+const defaults = (userId: string): Settings => ({ userId, bigText: false, sound: false, music: true, call: true, effects: true, tiles: 'classic', mahjong: [], trio: [], noTimeLimit: false, fixLevel: false, favorites: [], practiced: false })
 export const database = openBrainwalk()
 /** 한 판의 문제 수. 자유 전용 게임은 한 문제가 길어 하나만 낸다. */
 export const QUESTIONS = 3
@@ -24,8 +24,8 @@ export interface Snapshot {
   rewards: Reward[]; results: Result[]
   /** 오늘 하다 만 판 */
   resume?: Session
-  /** 하다 만 마작 판 */
-  kept?: Session
+  /** 판을 골라 하는 게임에서 하다 만 판 */
+  kept: Session[]
   /** 일요일이고 아직 시작하지 않아 게임을 직접 고를 수 있는지 */
   canPick: boolean
   /** 일요일에 직접 고른 게임 */
@@ -56,7 +56,7 @@ export async function loadSnapshot(): Promise<Snapshot> {
   const done = rewards.filter(r => r.type === 'game' && r.period === day).map(r => r.target as GameId)
   const resume = sessions.filter(s => s.mode === 'day' && s.day === day && !s.done && !done.includes(s.gameId)).sort((a, b) => b.updatedAt - a.updatedAt)[0]
   const canPick = weekday(day) === 0 && settings.practiced && !done.length && !sessions.some(s => s.mode === 'day' && s.day === day)
-  return { day, settings, games: plan.games, done, km: travel?.km ?? 0, rewards, results, resume, kept: sessions.find(s => s.mode === 'free' && s.gameId === 'G11' && !s.done), canPick, picked: plan.picked }
+  return { day, settings, games: plan.games, done, km: travel?.km ?? 0, rewards, results, resume, kept: sessions.filter(s => s.mode === 'free' && !s.done), canPick, picked: plan.picked }
 }
 /** 일요일에 고른 두 게임을 앞에 두고 나머지 셋은 평소처럼 추천한다. */
 export async function pickSunday(settings: Settings, two: GameId[]): Promise<Snapshot> {
@@ -83,11 +83,11 @@ export async function newSession(userId: string, mode: PlayMode, gameId: GameId,
   const gameMode = chosen ?? (await nextMode(gameId))
   const run = newRun(gameId, level ?? (mode === 'practice' ? 1 : await levelOf(userId, gameId, gameMode)), gameMode)
   // 판이 있는 게임은 자유 게임이어도 한 판을 저장해 두고 이어서 한다
-  const id = defOf(gameId).stages && mode === 'free' ? `${userId}-${gameId}` : newId()
+  const id = defOf(gameId).board && mode === 'free' ? `${userId}-${gameId}` : newId()
   return { id, userId, mode, gameId, gameMode, day: today(), question: 0, total: mode === 'practice' || !gameOf(gameId).daily ? 1 : QUESTIONS, run, done: false, updatedAt: Date.now() }
 }
 /** 자유 게임과 연습은 저장하지 않는다. 판이 있는 게임만 예외다. */
-export async function saveSession(s: Session) { if (s.mode === 'day' || (s.mode === 'free' && defOf(s.gameId).stages)) await (await database).put('sessions', { ...s, updatedAt: Date.now() }) }
+export async function saveSession(s: Session) { if (s.mode === 'day' || (s.mode === 'free' && defOf(s.gameId).board)) await (await database).put('sessions', { ...s, updatedAt: Date.now() }) }
 export async function recordFirstTry(s: Session, ok: boolean, hintUsed: boolean, ms: number, fixed: boolean): Promise<Session> {
   if (s.mode !== 'day') return s
   const result: Result = { sessionId: s.id, question: s.question, userId: s.userId, day: s.day, gameId: s.gameId, gameMode: s.gameMode, mode: s.mode, level: s.run.level, firstTryCorrect: ok, hintUsed, ms }

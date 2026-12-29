@@ -1,4 +1,4 @@
-export type GameId = 'G01'|'G02'|'G03'|'G04'|'G05'|'G06'|'G07'|'G08'|'G09'|'G10'|'G11'|'G12'|'G13'
+export type GameId = 'G01'|'G02'|'G03'|'G04'|'G05'|'G06'|'G07'|'G08'|'G09'|'G10'|'G11'|'G12'|'G13'|'G14'
 export type PlayMode = 'day' | 'free' | 'practice'
 /** 한국 날짜 YYYY-MM-DD */
 export type Day = string
@@ -54,5 +54,7 @@ export interface Settings {
   music: boolean; call: boolean
   /** 효과음, 마작의 패 그림, 다 푼 마작 판. 0.11.0 전의 기록에는 없다. */
   effects: boolean; tiles: 'classic' | 'goods'; mahjong: number[]
+  /** 다 푼 타일 매치 판. 0.12.0 전의 기록에는 없다. */
+  trio: number[]
   favorites: GameId[]; practiced: boolean
 }
