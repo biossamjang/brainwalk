@@ -4,6 +4,8 @@ import { answerOffer, applyFirstTry, newLevel } from '../src/engine/difficulty'
 import { TUNE_NAMES, mix, tuneNotes, tuneSeconds } from '../src/engine/tunes'
 import { DOUBLES, GROUPS } from '../src/games/data/groups'
 import { GROUP_LEVELS, makeGroup } from '../src/games/group'
+import { FACES, LAYOUTS } from '../src/games/data/mahjong'
+import { STAGES, hintPair, isFree, linksOf, makeMahjong, over, playout, reshuffle } from '../src/games/mahjong'
 import { WATER_LEVELS, amount, full, makeWater, pour, solve, solved } from '../src/games/water'
 import { PROVERBS } from '../src/games/data/proverbs'
 import { LONG_WORDS, SHORT_WORDS } from '../src/games/data/words'
@@ -260,3 +262,23 @@ it('일요일에 고른 두 게임이 맨 앞에 오고 다섯 종이 겹치지 
   const p = makeDailyPlan('2027-01-03', DAILY_V10, { favorites: ['G13'], wrongRate: { G05: .5 }, lastPlayed: { G01: '2026-12-20' } }, seeded(i), ['G09', 'G13'])
   expect(p.slice(0, 2)).toEqual(['G09', 'G13']); expect(new Set(p).size).toBe(5)
 } })
+describe('마작 짝 맞추기', () => {
+  it('배치마다 짝수 장이고, 겹치거나 떠 있는 패가 없고, 화면 폭을 넘지 않는다', () => LAYOUTS.forEach(({ name, spots }) => {
+    expect(spots.length % 2, name).toBe(0); expect(Math.max(...spots.map(s => s.x)), name).toBeLessThanOrEqual(14); expect(Math.max(...spots.map(s => s.y)), name).toBeLessThanOrEqual(12)
+    spots.forEach((a, i) => { expect(spots.some((b, j) => j !== i && b.z === a.z && over(a, b)), `${name} 겹침`).toBe(false)
+      if (a.z) for (const dx of [0, 1]) for (const dy of [0, 1]) expect(spots.some(b => b.z === a.z - 1 && a.x + dx >= b.x && a.x + dx < b.x + 2 && a.y + dy >= b.y && a.y + dy < b.y + 2), `${name} 받침`).toBe(true) })
+  }))
+  it('모든 판을 풀 수 있고, 힌트만 따라가도 거의 끝난다', () => { for (let n = 1; n <= STAGES; n++) for (const theme of ['classic', 'goods'] as const) {
+    const r = seeded(n), p = makeMahjong(n, r, theme, 3), { spots } = LAYOUTS[n - 1]!, links = linksOf(spots), count = new Map<number, number>()
+    expect(p.faces.length).toBe(spots.length); p.faces.forEach(f => count.set(f, (count.get(f) ?? 0) + 1)); count.forEach(c => expect(c % 2).toBe(0)); expect(Math.max(...p.faces)).toBeLessThan(theme === 'goods' ? ITEM_IDS.length : FACES.length)
+    let faces = p.faces, gone = faces.map(() => false), mixes = 0
+    while (!gone.every(Boolean)) { const h = hintPair(faces, links, gone, r); if (h) { expect(faces[h[0]]).toBe(faces[h[1]]); gone = gone.map((x, i) => x || h.includes(i)) } else { ({ faces, gone } = reshuffle(spots, links, faces, gone, r)); mixes++ } }
+    expect(mixes, `${n}판`).toBeLessThanOrEqual(1)
+  } }, 30000)
+  it('섞어도 남은 그림과 장수가 같고 풀 수 있다', () => { const r = seeded(3), { spots } = LAYOUTS[11]!, links = linksOf(spots), p = makeMahjong(12, r), gone = p.faces.map(() => false)
+    for (let i = 0; i < 9; i++) { const h = hintPair(p.faces, links, gone, r); if (h) gone[h[0]] = gone[h[1]] = true }
+    const n = reshuffle(spots, links, p.faces, gone, r), of = (f: number[], g: boolean[]) => f.filter((_, i) => !g[i]).sort((a, b) => a - b); expect(of(n.faces, n.gone)).toEqual(of(p.faces, gone))
+    expect(Array.from({ length: 300 }, () => playout(n.faces, links, n.gone, r)).some(Boolean)).toBe(true) })
+  it('막힌 패는 집을 수 없다', () => { const s = [{ x: 0, y: 0, z: 0 }, { x: 2, y: 0, z: 0 }, { x: 4, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }], l = linksOf(s), g = (...x: number[]) => (i: number) => x.includes(i)
+    expect(l.map(x => isFree(x, g()))).toEqual([false, false, true, true]); expect(isFree(l[1]!, g(2))).toBe(true); expect(isFree(l[0]!, g(3))).toBe(true) })
+})
