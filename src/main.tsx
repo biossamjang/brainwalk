@@ -9,6 +9,7 @@ import { Home } from './pages/Home'
 import { Free } from './pages/Free'
 import { Stages } from './pages/Stages'
 import { setEffects } from './services/sfx'
+import { openTouch, setBuzz } from './services/touch'
 import { TravelMap } from './pages/TravelMap'
 import { Stats } from './pages/Stats'
 import { Me } from './pages/Me'
@@ -34,6 +35,7 @@ function App() {
   const tune = !settings?.music ? undefined : page !== 'play' ? 'walk' : session?.gameId === 'G05' ? 'play' : 'think'
   useEffect(() => setMusic(tune), [tune])
   useEffect(() => setEffects(settings?.effects ?? true), [settings?.effects])
+  useEffect(() => setBuzz(settings?.buzz ?? true), [settings?.buzz])
   if (fatal) return <main><h1>하루 두뇌산책</h1><p className="error" role="alert">{fatal}</p><button className="primary" onClick={() => void load()}>다시 시도</button></main>
   return <>
     {retry && <div className="failed" role="alert"><p>저장하지 못했어요. 저장 공간을 확인해 주세요.</p><button onClick={retry}>다시 시도</button></div>}
@@ -41,7 +43,7 @@ function App() {
     {!['play', 'result', 'stages'].includes(page) && <nav aria-label="메뉴">{MENU.map(([p, t, i]) => <button key={p} aria-current={page === p ? 'page' : undefined} onClick={() => go(p)}><i style={{ maskImage: `url(${assetUrl(PATHS.menu(i))})`, WebkitMaskImage: `url(${assetUrl(PATHS.menu(i))})` }} />{t}</button>)}</nav>}
   </>
 }
-startMusic(); openSpeech()
+startMusic(); openSpeech(); openTouch()
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
 
 // 새 버전은 홈에서 이용자가 고를 때만 적용한다

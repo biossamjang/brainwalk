@@ -53,6 +53,8 @@ export interface Settings {
   /** 배경음악과 청기백기 구령. 0.4.0 전의 기록에는 없으며 그때는 켜진 것으로 본다. */
   music: boolean; call: boolean
   /** 효과음, 마작의 패 그림, 다 푼 마작 판. 0.11.0 전의 기록에는 없다. */
+  /** 누를 때의 진동. 0.14.0 전의 기록에는 없다. */
+  buzz: boolean
   effects: boolean; tiles: 'classic' | 'goods'; mahjong: number[]
   /** 다 푼 타일 매치 판. 0.12.0 전의 기록에는 없다. */
   trio: number[]

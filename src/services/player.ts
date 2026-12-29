@@ -8,7 +8,7 @@ import { openBrainwalk } from '../storage/db'
 import { completeSession, getOrCreatePlan, repickPlan, saveAnswer, visit } from '../storage/progress'
 import type { GameId, PlayMode, Result, Reward, Run, Session, Settings } from '../types'
 
-const defaults = (userId: string): Settings => ({ userId, bigText: false, sound: false, music: true, call: true, effects: true, tiles: 'classic', mahjong: [], trio: [], water: [], noTimeLimit: false, fixLevel: false, favorites: [], practiced: false })
+const defaults = (userId: string): Settings => ({ userId, bigText: false, sound: false, music: true, call: true, effects: true, buzz: true, tiles: 'classic', mahjong: [], trio: [], water: [], noTimeLimit: false, fixLevel: false, favorites: [], practiced: false })
 export const database = openBrainwalk()
 /** 한 판의 문제 수. 자유 전용 게임은 한 문제가 길어 하나만 낸다. */
 export const QUESTIONS = 3
