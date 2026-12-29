@@ -30,4 +30,6 @@ export const REQUIRED: [path: string, width: number, height: number][] = [
   ['icons/app_192.png', 192, 192], ['icons/app_512.png', 512, 512],
 ]
 /** docs/ASSET_REQUEST.md에 요청한 그림. 아직 없어도 되고, 들어오면 규격을 검사한다. 앱에서 쓰기 시작하면 REQUIRED로 옮긴다. */
-export const REQUESTED: [path: string, width: number, height: number][] = []
+export const REQUESTED: [path: string, width: number, height: number][] = [
+  [PATHS.game('G14'), 512, 512], ['backgrounds/bg_market.webp', 1080, 1920], ['backgrounds/bg_mahjong.webp', 1080, 1920],
+]
