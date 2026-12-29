@@ -43,8 +43,8 @@ function View({ problem: p, state: s, phase, set, submit, pause }: ViewProps<Car
     const m = new Map<number, { x: number; y: number; z: number; up: boolean; from: number; n: number }>(), low = Math.max(5, h * .15)
     t.cols.forEach((col, i) => { const shut = t.shut[i]!, open = col.length - shut, gap = Math.min(h * .48, (H - y0 - h - shut * low - 8) / Math.max(1, open - 1)); col.forEach((c, k) => m.set(c, { x: colX(i), y: y0 + Math.min(k, shut) * low + Math.max(0, k - shut) * gap, z: 20 + k, up: k >= shut, from: i, n: col.length - k })) })
     const fan = Math.min(p.draw, t.pos)
-    t.deck.forEach((c, k) => { const up = k < t.pos, i = k - (t.pos - fan); m.set(c, up ? { x: colX(1) + (i > 0 ? i * w * .42 : 0), y: top, z: 20 + k, up, from: WASTE, n: k === t.pos - 1 ? 1 : 0 } : { x: colX(0), y: top, z: 60 - k, up, from: -1, n: 0 }) })
-    t.home.forEach((n, i) => { for (let r = 0; r < n; r++) m.set(i * 13 + r, { x: colX(3 + i), y: top, z: 20 + r, up: true, from: HOME + i, n: r === n - 1 ? 1 : 0 }) })
+    t.deck.forEach((c, k) => { const up = k < t.pos, i = k - (t.pos - fan); m.set(c, up ? { x: colX(5) - (fan - 1 - Math.max(0, i)) * w * .42, y: top, z: 20 + k, up, from: WASTE, n: k === t.pos - 1 ? 1 : 0 } : { x: colX(6), y: top, z: 60 - k, up, from: -1, n: 0 }) })
+    t.home.forEach((n, i) => { for (let r = 0; r < n; r++) m.set(i * 13 + r, { x: colX(i), y: top, z: 20 + r, up: true, from: HOME + i, n: r === n - 1 ? 1 : 0 }) })
     return m
   }, [t, W, H, p.draw])
 
@@ -90,7 +90,7 @@ function View({ problem: p, state: s, phase, set, submit, pause }: ViewProps<Car
     if (!play || auto || !e.isPrimary || e.button > 0 || press.current) return
     // 빠르게 이어 넘기면 날아가는 카드가 눌릴 수 있으므로, 남은 카드의 자리는 그림이 아니라 위치로 안다
     const r = e.currentTarget.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top
-    if (px < colX(0) + w + g / 2 && py < top + h + 4) { handled.current = Date.now(); buzz('tap'); return turn() }
+    if (px > colX(6) - g / 2 && py < top + h + 4) { handled.current = Date.now(); buzz('tap'); return turn() }
     const el = (e.target as Element).closest<HTMLElement>('[data-c]'); if (!el) return
     handled.current = Date.now(); buzz('tap')
     const c = Number(el.dataset.c), a = at.get(c)!; if (a.from === -1) return turn()
@@ -109,7 +109,7 @@ function View({ problem: p, state: s, phase, set, submit, pause }: ViewProps<Car
     if (!a.moved) return tap(a.c)
     const from = at.get(a.c)!, cx = from.x + e.clientX - a.x + w / 2, cy = from.y + e.clientY - a.y + h * .4
     const cols = t.cols.map((_, i) => i).filter(i => canMove(t, a.from, i, a.n)).map(i => [i, Math.abs(colX(i) + w / 2 - cx)] as const).sort((x, y) => x[1] - y[1])[0]
-    if (cy < y0 && cx > colX(2) && canMove(t, a.from, HOME, a.n)) return go(a.from, HOME, a.n)
+    if (cy < y0 && cx < colX(4) + w / 2 && canMove(t, a.from, HOME, a.n)) return go(a.from, HOME, a.n)
     if (cy > y0 - h * .5 && cols && cols[1] < w * .95) return go(a.from, cols[0], a.n)
     sfx('blocked')
   }
@@ -131,7 +131,7 @@ function View({ problem: p, state: s, phase, set, submit, pause }: ViewProps<Car
     if (!found && s.past.length) return setHint({ cards: [], to: -1, text: '여기서 끝까지 가는 길을 찾지 못했어요.' })
     const next: Step | undefined = found?.[0] ?? steps(t, p.draw)[0]; if (!next) return
     sfx('pick'); set({ ...s, helps: s.helps + 1 })
-    if (next.turns) return setHint({ cards: t.pos < t.deck.length ? [t.deck[t.pos]!] : [], to: STOCK, text: t.pos === t.deck.length ? '왼쪽 위를 눌러 카드를 다시 엎으세요.' : '왼쪽 위의 카드를 넘기세요.' })
+    if (next.turns) return setHint({ cards: t.pos < t.deck.length ? [t.deck[t.pos]!] : [], to: STOCK, text: t.pos === t.deck.length ? '오른쪽 위를 눌러 카드를 다시 엎으세요.' : '오른쪽 위의 카드를 넘기세요.' })
     const cards = grab(t, next.from, next.n), last = next.to < HOME ? t.cols[next.to]!.at(-1) : undefined
     setHint({ cards, to: next.to >= HOME ? HOME + suitOf(cards[0]!) : next.to, text: next.to >= HOME ? `${nameOf(cards[0]!)}: 위로 올리세요.` : last === undefined ? `${nameOf(cards[0]!)}: 빈 줄로 옮기세요.` : `${nameOf(cards[0]!)}: ${nameOf(last)} 위로 옮기세요.` })
   }
@@ -141,12 +141,12 @@ function View({ problem: p, state: s, phase, set, submit, pause }: ViewProps<Car
   return <div className="solo">
     <BoardHeader title={`${p.stage}판 ${stage.name}`} pause={won ? undefined : pause}><span>올린 카드 <b>{homeCount(t)}/52</b></span><span>{p.draw === 1 ? '한 장씩' : '세 장씩'}</span></BoardHeader>
     <div className="felt" ref={box} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel} onClick={click}>{W > 0 && <>
-      <button className={`spot stock ${hint?.to === STOCK ? 'aim' : ''}`} data-stock="" aria-label={t.pos === t.deck.length ? '카드 다시 엎기' : `카드 ${p.draw === 1 ? '한 장' : '세 장'} 넘기기, ${t.deck.length - t.pos}장 남음`} style={{ left: colX(0), top, width: w, height: h }}>{t.deck.length > 0 && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.500 10A8 8 0 1 1 4 14" /></svg>}</button>
-      {[0, 1, 2, 3].map(i => <i key={i} className={`spot home ${hint?.to === HOME + i ? 'aim' : ''}`} style={{ left: colX(3 + i), top, width: w, height: h }}><Pip s={i} /></i>)}
+      <button className={`spot stock ${hint?.to === STOCK ? 'aim' : ''}`} data-stock="" aria-label={t.pos === t.deck.length ? '카드 다시 엎기' : `카드 ${p.draw === 1 ? '한 장' : '세 장'} 넘기기, ${t.deck.length - t.pos}장 남음`} style={{ left: colX(6), top, width: w, height: h }}>{t.deck.length > 0 && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.500 10A8 8 0 1 1 4 14" /></svg>}</button>
+      {[0, 1, 2, 3].map(i => <i key={i} className={`spot home ${hint?.to === HOME + i ? 'aim' : ''}`} style={{ left: colX(i), top, width: w, height: h }}><Pip s={i} /></i>)}
       {t.cols.map((_, i) => <i key={i} className={`spot ${hint?.to === i ? 'aim' : ''}`} style={{ left: colX(i), top: y0, width: w, height: h }} />)}
       {[...at].map(([c, a]) => {
         const d = drag?.cards.includes(c) ? drag : undefined, aim = hint && (hint.cards.includes(c) || (hint.to !== undefined && hint.to >= 0 && ((hint.to < WASTE && t.cols[hint.to]!.at(-1) === c) || (hint.to >= HOME && hint.to !== STOCK && a.from === hint.to && a.n === 1))))
-        return <Card key={c} c={c} w={w} h={h} x={a.x + (d?.dx ?? 0)} y={a.y + (d?.dy ?? 0)} z={a.z + (d ? 500 : 0)} up={a.up} state={`${d ? (d.dx || d.dy ? 'drag' : 'held') : ''} ${shake.includes(c) ? 'shake' : ''} ${aim ? 'aim' : ''} ${fresh.current && a.from < WASTE && a.from >= 0 ? 'fresh' : ''}`}
+        return <Card key={c} c={c} w={w} h={h} x={a.x + (d?.dx ?? 0)} y={a.y + (d?.dy ?? 0)} z={a.z + (d ? 500 : 0)} up={a.up} state={`${d ? (d.dx || d.dy ? 'drag' : 'held') : ''} ${shake.includes(c) ? 'shake' : ''} ${aim ? 'aim' : ''} ${a.from === -1 ? (c === t.deck[t.pos] ? '' : 'flat') : a.from === WASTE && a.z < 17 + t.pos ? 'flat' : ''} ${fresh.current && a.from < WASTE && a.from >= 0 ? 'fresh' : ''}`}
           deal={fresh.current && a.from >= 0 && a.from < WASTE ? `${(a.z - 20) * 70 + a.from * 34}ms` : undefined} label={!a.up ? '뒤집힌 카드' : `${nameOf(c)}, ${a.from < WASTE ? `${a.from + 1}번 줄` : a.from === WASTE ? '넘긴 카드' : '올린 카드'}`} />
       })}
       {hint && <p className="toast" role="status">{hint.text}{hint.to === -1 && <button onClick={rewind}>풀 수 있는 곳까지 되돌리기</button>}</p>}
