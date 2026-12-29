@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { BoardHeader, Sparks, Tile, Tool, WonSheet, side, useBox } from '../../components/Board'
+import { boardOf, BoardHeader, Sparks, Tile, Tool, WonSheet, side, useBox } from '../../components/Board'
 import { Picture } from '../../components/ui'
 import { PATHS } from '../../services/assets'
 import { sfx } from '../../services/sfx'
@@ -81,6 +81,6 @@ function View({ problem: p, state: s, phase, set, submit, pause }: ViewProps<Tri
 }
 export const trioGame: GameDef<TrioProblem, S> = {
   how: '타일을 누르면 아래 바구니로 가요. 같은 그림 셋이 모이면 사라져요. 일곱 칸이 다 차기 전에 모두 치우세요. 밝은 타일만 누를 수 있어요.',
-  board: { bg: 'market', layouts: TRIOS, unit: '개', tiers: [['쉬움', 1, 9], ['보통', 10, 20], ['어려움', 21, 30]] },
+  board: { bg: 'market', ...boardOf(TRIOS, '개'), tiers: [['쉬움', 1, 9], ['보통', 10, 20], ['어려움', 21, 30]] },
   make: (level, r) => makeTrio(level, r), start: begin, retry: begin, hint: () => '', solution: () => '', View,
 }

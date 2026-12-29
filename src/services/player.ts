@@ -8,7 +8,7 @@ import { openBrainwalk } from '../storage/db'
 import { completeSession, getOrCreatePlan, repickPlan, saveAnswer, visit } from '../storage/progress'
 import type { GameId, PlayMode, Result, Reward, Run, Session, Settings } from '../types'
 
-const defaults = (userId: string): Settings => ({ userId, bigText: false, sound: false, music: true, call: true, effects: true, tiles: 'classic', mahjong: [], trio: [], noTimeLimit: false, fixLevel: false, favorites: [], practiced: false })
+const defaults = (userId: string): Settings => ({ userId, bigText: false, sound: false, music: true, call: true, effects: true, tiles: 'classic', mahjong: [], trio: [], water: [], noTimeLimit: false, fixLevel: false, favorites: [], practiced: false })
 export const database = openBrainwalk()
 /** 한 판의 문제 수. 자유 전용 게임은 한 문제가 길어 하나만 낸다. */
 export const QUESTIONS = 3
@@ -56,7 +56,7 @@ export async function loadSnapshot(): Promise<Snapshot> {
   const done = rewards.filter(r => r.type === 'game' && r.period === day).map(r => r.target as GameId)
   const resume = sessions.filter(s => s.mode === 'day' && s.day === day && !s.done && !done.includes(s.gameId)).sort((a, b) => b.updatedAt - a.updatedAt)[0]
   const canPick = weekday(day) === 0 && settings.practiced && !done.length && !sessions.some(s => s.mode === 'day' && s.day === day)
-  return { day, settings, games: plan.games, done, km: travel?.km ?? 0, rewards, results, resume, kept: sessions.filter(s => s.mode === 'free' && !s.done), canPick, picked: plan.picked }
+  return { day, settings, games: plan.games, done, km: travel?.km ?? 0, rewards, results, resume, kept: sessions.filter(s => s.mode === 'free' && !s.done && defOf(s.gameId).board && (s.run.problem as { stage?: number }).stage) /* 0.13.0 전의 색 물 나누기에는 stage가 없어 이어 할 수 없다 */, canPick, picked: plan.picked }
 }
 /** 일요일에 고른 두 게임을 앞에 두고 나머지 셋은 평소처럼 추천한다. */
 export async function pickSunday(settings: Settings, two: GameId[]): Promise<Snapshot> {

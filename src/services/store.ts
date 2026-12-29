@@ -19,6 +19,8 @@ interface App extends Partial<P.Snapshot> {
   freeLevels: Record<string, number>
   updateApp?: () => void
   load(): Promise<void>
+  /** 자유 게임 화면에서 고른 종류 */
+  kind: number
   /** 판 고르기 화면을 보여 줄 게임 */
   boardGame: GameId
   go(p: Page, game?: GameId): void
@@ -50,7 +52,7 @@ export const useApp = create<App>((set, get) => {
   /** 조작 도중의 저장. 실패해도 계속할 수 있게 하되 안내한다. */
   const keep = (session: Session) => { set({ session }); P.saveSession(session).then(() => { if (get().retry && !get().busy) set({ retry: undefined }) }, () => set({ retry: () => keep(get().session ?? session) })) }
   return {
-    page: 'home', intro: false, busy: false, freeLevels: {}, boardGame: 'G11',
+    page: 'home', intro: false, busy: false, freeLevels: {}, boardGame: 'G11', kind: 0,
     load: async () => { try { set({ ...(await P.loadSnapshot()), fatal: undefined }) } catch (e) { console.error(e); set({ fatal: '이 브라우저에서는 기록을 저장할 수 없어요. 시크릿 창이라면 일반 창에서 열어 주세요.' }) } },
     go: (page, game) => { hush(); set({ ...(game && { boardGame: game }), page, session: undefined, outcome: undefined }); scrollTo(0, 0); void get().load() },
     walk: async () => {
