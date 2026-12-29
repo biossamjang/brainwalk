@@ -212,7 +212,7 @@ describe('속담 완성', () => {
     expect(p.wrong.length, p.answer).toBe(3); expect(new Set([p.answer, ...p.wrong]).size, p.answer).toBe(4); expect(p.meaning).toMatch(/요\.$/)
     if (/^(이|가|을|를|은|는|과|와|으로|로)( |$)/.test(p.after)) p.wrong.forEach(w => expect(batchim(w), `${p.answer}/${w}`).toBe(batchim(p.answer)))
   } })
-  it('같은 속담이 두 번 들어 있지 않다', () => { const all = PROVERBS.flat().map(fullProverb); expect(new Set(all).size).toBe(all.length); PROVERBS.forEach(x => expect(x.length).toBeGreaterThanOrEqual(20)) })
+  it('같은 속담이 두 번 들어 있지 않다', () => { const all = PROVERBS.flat().map(fullProverb); expect(new Set(all).size).toBe(all.length); PROVERBS.forEach(x => expect(x.length).toBeGreaterThanOrEqual(100)) })
   it('보기에 정답이 하나 있다', () => PROVERB_LEVELS.forEach(([, n], i) => { for (let s = 0; s < 100; s++) { const p = makeProverb(i + 1, seeded(s)); expect(p.choices.length).toBe(n); expect(p.choices.filter(c => c === p.answer).length).toBe(1) } }))
 })
 describe('초성 낱말', () => {
@@ -245,8 +245,8 @@ describe('끼리끼리 묶기', () => {
   } }))
 })
 describe('최근 문제 피하기', () => {
-  it('한 판과 이어지는 두 판에서 같은 속담이 나오지 않는다', () => { const r = seeded(7), got = Array.from({ length: 60 }, () => unseen('G08', () => makeProverb(1, r), fullProverb)).map(fullProverb)
-    got.forEach((k, i) => expect(got.slice(Math.max(0, i - 9), i)).not.toContain(k)) })
+  it('한 단계의 속담을 다 보기 전에는 같은 속담이 나오지 않고, 다 본 뒤에는 오래된 것부터 나온다', () => PROVERB_LEVELS.forEach(([set], i) => { const id = `t${i}`, n = PROVERBS[set]!.length, r = seeded(7 + i), got = Array.from({ length: n * 2 }, () => fullProverb(unseen(id, () => makeProverb(i + 1, r), fullProverb)))
+    expect(new Set(got.slice(0, n)).size).toBeGreaterThanOrEqual(n - 2); got.forEach((k, j) => expect(got.slice(Math.max(0, j - 50), j)).not.toContain(k)) }))
 })
 describe('색 물 나누기', () => {
   it('붓기 규칙: 같은 색 위나 빈 병에만, 자리만큼 옮긴다', () => {
