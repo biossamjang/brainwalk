@@ -14,7 +14,7 @@ export const GAMES: GameInfo[] = [
   g('G09', '초성 낱말', '2분', true, 5),
   g('G13', '끼리끼리 묶기', '2분', true, 5),
   g('G10', '색 물 나누기', '3~5분', false, 7),
-  g('G11', '마작 짝 맞추기', '자유', false, 5),
+  g('G11', '마작 짝 맞추기', '5분', false, 24),
   g('G12', '솔리테어', '자유', false, 5),
 ]
 export const gameOf = (id: GameId) => GAMES.find(x => x.id === id)!

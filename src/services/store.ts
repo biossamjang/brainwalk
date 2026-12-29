@@ -4,7 +4,7 @@ import { defOf } from '../games/registry'
 import * as P from './player'
 import { hush, speak } from './speech'
 
-export type Page = 'home' | 'free' | 'map' | 'stats' | 'me' | 'play' | 'result'
+export type Page = 'home' | 'free' | 'map' | 'stats' | 'me' | 'play' | 'result' | 'stages'
 interface App extends Partial<P.Snapshot> {
   page: Page
   fatal?: string
@@ -61,13 +61,18 @@ export const useApp = create<App>((set, get) => {
       if (next) await get().play('day', next)
       else get().go('home')
     },
-    play: async (mode, gameId, level, gameMode) => safely(async () => { const session = await P.newSession(get().settings!.userId, mode, gameId, level, gameMode); await P.saveSession(session); scrollTo(0, 0); return { session, page: 'play', intro: true, outcome: undefined } }),
+    play: async (mode, gameId, level, gameMode) => safely(async () => { const session = await P.newSession(get().settings!.userId, mode, gameId, level, gameMode); await P.saveSession(session); scrollTo(0, 0); return { session, page: 'play', intro: !defOf(gameId).stages, outcome: undefined } }),
     begin: () => { startedAt = Date.now(); set({ intro: false }) },
     setView: view => keep(run({ view })),
     submit: (ok, view, finished = false) => void safely(async () => {
       const s = get().session!, first = s.run.tries === 0
       const phase = ok || finished ? 'solved' : first ? 'hint' : 'solution'
       let session = run({ view, phase, tries: s.run.tries + 1 })
+      if (ok && defOf(s.gameId).stages) {
+        const old = get().settings!, settings = { ...old, mahjong: [...new Set([...old.mahjong, s.run.level])] }
+        session = { ...session, done: true }; await P.saveSettings(settings); await P.saveSession(session)
+        return { session, settings, kept: undefined }
+      }
       if (first) session = await P.recordFirstTry(session, ok, false, Date.now() - startedAt, get().settings!.fixLevel)
       else await P.saveSession(session)
       const line = phase === 'solved' ? '잘하셨어요!' : phase === 'hint' ? defOf(s.gameId).hint(s.run.problem) : '풀이를 함께 확인해요.'
@@ -104,7 +109,7 @@ export const useApp = create<App>((set, get) => {
       hush(); scrollTo(0, 0)
       return { ...snap, resume: snap.resume, session: undefined, page: 'result', outcome: { session: s, rewards, km: snap.km } }
     }),
-    leave: async () => { const s = get().session; get().go(s?.mode === 'free' ? 'free' : 'home') },
+    leave: async () => { const s = get().session; get().go(s?.mode !== 'free' ? 'home' : defOf(s.gameId).stages ? 'stages' : 'free') },
     pick: two => void safely(() => P.pickSunday(get().settings!, two)),
     change: patch => void safely(async () => { const settings = { ...get().settings!, ...patch }; await P.saveSettings(settings); return { settings } }),
   }

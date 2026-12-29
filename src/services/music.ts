@@ -15,10 +15,16 @@ const get = (name: TuneName) => {
   return p
 }
 const fade = (g: GainNode, to: number, sec: number) => { const t = ctx!.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(to, t, sec / 3) }
+/** 음악과 효과음이 함께 쓴다. 아직 화면을 누르지 않았거나 소리를 낼 수 없으면 undefined. */
+export function audioContext(): AudioContext | undefined {
+  if (!touched || !('AudioContext' in window)) return
+  try { if (!ctx) { ctx = new AudioContext(); out = ctx.createGain(); out.gain.value = VOLUME; out.connect(ctx.destination) } if (ctx.state !== 'running' && !document.hidden) void ctx.resume().catch(() => {}) } catch { return }
+  return ctx
+}
 async function apply() {
   if (!touched || !('AudioContext' in window)) return
   try {
-    if (want && !ctx) { ctx = new AudioContext(); out = ctx.createGain(); out.gain.value = VOLUME; out.connect(ctx.destination) }
+    if (want) audioContext()
     if (!ctx) return
     if (want && !document.hidden && ctx.state !== 'running') void ctx.resume().catch(() => {})
     if (playing?.name === want) return

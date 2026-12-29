@@ -1,0 +1,30 @@
+import { audioContext } from './music'
+/** 짧은 효과음. 음원 파일 없이 그 자리에서 만든다. */
+type Sound = 'tap' | 'match' | 'blocked' | 'shuffle' | 'win'
+let on = true
+export const setEffects = (v: boolean) => { on = v }
+function note(c: AudioContext, at: number, hz: number, len: number, vol: number, type: OscillatorType = 'sine') {
+  const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at
+  o.type = type; o.frequency.value = hz
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0008, t + len)
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t + len + .02)
+}
+/** 나무 패가 부딪치는 소리: 아주 짧은 잡음을 좁은 음높이로 거른다 */
+function clack(c: AudioContext, at: number, hz: number, vol: number) {
+  const n = Math.floor(c.sampleRate * .05), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0)
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / n * 9)
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain()
+  s.buffer = b; f.type = 'bandpass'; f.frequency.value = hz; f.Q.value = 2.5; g.gain.value = vol
+  s.connect(f).connect(g).connect(c.destination); s.start(c.currentTime + at)
+}
+export function sfx(s: Sound) {
+  const c = on ? audioContext() : undefined
+  if (!c) return
+  try {
+    if (s === 'tap') clack(c, 0, 2200, .5)
+    if (s === 'blocked') { clack(c, 0, 500, .5); note(c, 0, 150, .12, .12) }
+    if (s === 'match') { clack(c, .12, 2600, .7); note(c, .14, 784, .35, .1); note(c, .22, 1175, .5, .1) }
+    if (s === 'shuffle') for (let i = 0; i < 9; i++) clack(c, i * .055 + Math.random() * .02, 1500 + Math.random() * 1600, .35)
+    if (s === 'win') [523, 659, 784, 1047, 1319].forEach((hz, i) => note(c, i * .11, hz, .7, .11, 'triangle'))
+  } catch { /* 소리를 낼 수 없어도 게임은 이어진다 */ }
+}

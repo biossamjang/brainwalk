@@ -14,6 +14,7 @@ import { proverbGame } from './views/ProverbView'
 import { initialGame } from './views/InitialView'
 import { groupGame } from './views/GroupView'
 import { waterGame } from './views/WaterView'
+import { mahjongGame } from './views/MahjongView'
 
 export interface ViewProps<P, S> {
   problem: P
@@ -33,12 +34,16 @@ export interface ViewProps<P, S> {
   /** 화면 폭이 바뀌어 문제를 새로 만들어야 할 때 */
   remake(): void
   say(text: string): void
+  /** 판이 있는 게임은 머리글도 직접 그리므로 일시정지를 넘겨받는다 */
+  pause?(): void
 }
 export interface GameDef<P = any, S = any> {
   /** 모드가 둘인 게임만 적는다. 모드마다 난이도를 따로 기억하고, 보상은 게임당 하루 한 번이다. */
   modes?: Record<string, string>
   how: string | ((mode: string) => string)
   make(level: number, r: Rng, mode: string): P
+  /** 판을 골라 하는 게임의 판 수. 화면을 꽉 채우고, 끝난 뒤의 안내도 View가 맡는다. */
+  stages?: number
   /** 정해 둔 문제 가운데서 내는 게임은 문제의 이름을 돌려준다. 최근에 낸 문제를 피하는 데 쓴다. */
   key?(p: P): string
   start(p: P): S
@@ -48,7 +53,7 @@ export interface GameDef<P = any, S = any> {
   solution(p: P): ReactNode
   View: ComponentType<ViewProps<P, S>>
 }
-const DEFS: Partial<Record<GameId, GameDef>> = { G01: pathGame, G02: shopGame, G03: changeGame, G04: cardGame, G05: flagGame, G06: glanceGame, G07: sequenceGame, G08: proverbGame, G09: initialGame, G13: groupGame, G10: waterGame }
+const DEFS: Partial<Record<GameId, GameDef>> = { G01: pathGame, G02: shopGame, G03: changeGame, G04: cardGame, G05: flagGame, G06: glanceGame, G07: sequenceGame, G08: proverbGame, G09: initialGame, G13: groupGame, G10: waterGame, G11: mahjongGame }
 export const PLAYABLE = Object.keys(DEFS) as GameId[]
 export const defOf = (id: GameId): GameDef => DEFS[id]!
 export const modesOf = (id: GameId) => Object.keys(defOf(id).modes ?? { base: '' })

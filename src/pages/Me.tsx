@@ -6,8 +6,9 @@ import { hasKorean } from '../services/speech'
 import { dateText } from './Result'
 import type { Settings } from '../types'
 
-const OPTIONS: [keyof Pick<Settings, 'bigText' | 'music' | 'call' | 'sound' | 'noTimeLimit' | 'fixLevel'>, string, string][] = [
+const OPTIONS: [keyof Pick<Settings, 'bigText' | 'music' | 'effects' | 'call' | 'sound' | 'noTimeLimit' | 'fixLevel'>, string, string][] = [
   ['bigText', '더 큰 글씨', '글씨를 한 단계 키워요.'], ['music', '배경음악', '산책과 게임에 음악이 나와요.'],
+  ['effects', '효과음', '마작 패를 맞출 때 소리가 나요.'],
   ['call', '청기백기 구령 소리', '구령을 목소리로 불러요.'], ['sound', '안내 읽어 주기', '게임 설명과 안내를 목소리로 읽어요.'],
   ['noTimeLimit', '시간 제한 없이 하기', '다 볼 때까지 기다려요.'], ['fixLevel', '쉬운 단계 고정', '단계가 저절로 바뀌지 않아요.']]
 async function download(b: Backup) {
