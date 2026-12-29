@@ -1,7 +1,7 @@
 import { audioContext } from './music'
 import { buzz } from './touch'
 /** 짧은 효과음. 음원 파일 없이 그 자리에서 만든다. */
-type Sound = 'tap' | 'match' | 'blocked' | 'shuffle' | 'win' | 'pick' | 'pour' | 'card'
+type Sound = 'tap' | 'match' | 'blocked' | 'shuffle' | 'win' | 'pick' | 'pour' | 'card' | 'home'
 let on = true
 export const setEffects = (v: boolean) => { on = v }
 function note(c: AudioContext, at: number, hz: number, len: number, vol: number, type: OscillatorType = 'sine') {
@@ -17,6 +17,14 @@ function clack(c: AudioContext, at: number, hz: number, vol: number) {
   const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain()
   s.buffer = b; f.type = 'bandpass'; f.frequency.value = hz; f.Q.value = 2.5; g.gain.value = vol
   s.connect(f).connect(g).connect(c.destination); s.start(c.currentTime + at)
+}
+/** 카드가 천 위를 미끄러지는 소리: 작게 시작해 부드럽게 사라지는 잡음 */
+function swish(c: AudioContext) {
+  const n = Math.floor(c.sampleRate * .16), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0)
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * Math.sqrt(i / n)) ** 2
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain()
+  s.buffer = b; f.type = 'lowpass'; f.frequency.setValueAtTime(3600, c.currentTime); f.frequency.linearRampToValueAtTime(1200, c.currentTime + .16); g.gain.value = .13
+  s.connect(f).connect(g).connect(c.destination); s.start()
 }
 /** 물 따르는 소리: 낮은 물소리 위에 점점 높아지는 방울 소리를 얹는다 */
 function water(c: AudioContext) {
@@ -34,7 +42,8 @@ export function sfx(s: Sound) {
   try {
     if (s === 'tap') clack(c, 0, 2200, .5)
     if (s === 'pick') { note(c, 0, 1960, .16, .07); note(c, .01, 2940, .1, .03) }
-    if (s === 'card') { clack(c, 0, 3400, .22); clack(c, .025, 1300, .3) }
+    if (s === 'card' || s === 'home') swish(c)
+    if (s === 'home') { note(c, .13, 1047, .3, .06); note(c, .19, 1568, .35, .04) }
     if (s === 'pour') water(c)
     if (s === 'blocked') { clack(c, 0, 500, .5); note(c, 0, 150, .12, .12) }
     if (s === 'match') { clack(c, .12, 2600, .7); note(c, .14, 784, .35, .1); note(c, .22, 1175, .5, .1) }

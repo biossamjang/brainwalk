@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import { BoardHeader, Tool, WonSheet, useBox } from '../../components/Board'
 import { sfx } from '../../services/sfx'
 import { buzz } from '../../services/touch'
@@ -24,7 +24,7 @@ interface CardProps { c: number; x: number; y: number; z: number; w: number; h: 
 const Card = memo(function Card({ c, x, y, z, w, h, up, state, label, deal }: CardProps) {
   const s = suitOf(c), r = rankOf(c)
   return <button className={`pcard ${state} ${up ? (isRed(c) ? 'red' : 'ink') : 'down'}`} data-c={c} tabIndex={up ? 0 : -1} aria-hidden={up ? undefined : true} aria-label={label} style={{ width: w, height: h, zIndex: z, transform: `translate(${x}px, ${y}px)`, '--w': `${w}px`, ...(deal && { '--deal': deal }) } as CSSProperties}>
-    {up ? <span className="face"><b>{RANK[r]}</b><Pip s={s} className="corner" />{r > 9 ? <svg className="court" viewBox="0 0 24 24" aria-hidden="true"><path d={COURT[r - 10]} /><path transform="translate(7.400 9.500) scale(.38)" d={PIP[s]} /></svg> : <Pip s={s} className="big" />}</span> : <span className="cardback" />}
+    <span className="cardback" />{up && <span className="face"><b>{RANK[r]}</b><Pip s={s} className="corner" />{r > 9 ? <svg className="court" viewBox="0 0 24 24" aria-hidden="true"><path d={COURT[r - 10]} /><path transform="translate(7.400 9.500) scale(.38)" d={PIP[s]} /></svg> : <Pip s={s} className="big" />}</span>}
   </button>
 })
 /** 힌트가 가리키는 남은 카드의 자리 */
@@ -33,7 +33,7 @@ interface Press { c: number; from: number; n: number; x: number; y: number; id: 
 
 function View({ problem: p, state: s, phase, set, submit, pause }: ViewProps<CardsProblem, S>) {
   const { t } = s, stage = SOLO[p.stage - 1]!, play = phase === 'play', won = phase === 'solved'
-  const [box, [W, H]] = useBox(), press = useRef<Press | undefined>(undefined), handled = useRef(0), [drag, setDrag] = useState<{ cards: number[]; dx: number; dy: number }>()
+  const [box, [W, H]] = useBox(), press = useRef<Press | undefined>(undefined), handled = useRef(0), [drag, setDrag] = useState<number[]>([])
   const [shake, setShake] = useState<number[]>([]), [hint, setHint] = useState<{ cards: number[]; to?: number; text: string }>(), [auto, setAuto] = useState(false), [sheet, setSheet] = useState(false), fresh = useRef(!s.past.length && !s.helps), plan = useRef<Step[]>([])
   const stuck = useMemo(() => play && !steps(t, p.draw).length, [play, t, p.draw]), ready = play && canFinish(t, p.draw)
 
@@ -48,11 +48,20 @@ function View({ problem: p, state: s, phase, set, submit, pause }: ViewProps<Car
     return m
   }, [t, W, H, p.draw])
 
+  // 자리를 옮기는 카드는 다 갈 때까지 위에 보이게 하고, 새로 열리는 카드만 뒤집는 모양을 보인다
+  const was = useRef(at), [air, setAir] = useState<Map<number, string>>(new Map())
+  useLayoutEffect(() => {
+    const old = was.current; was.current = at
+    const next = new Map<number, string>()
+    at.forEach((a, c) => { const o = old.get(c)!; if (o.from !== a.from) next.set(c, a.up && !o.up ? 'go flip now' : 'go'); else if (a.up && !o.up) next.set(c, 'flip') })
+    setAir(x => (x.size || next.size ? next : x)); if (!next.size) return
+    const x = setTimeout(() => setAir(new Map()), 460); return () => clearTimeout(x)
+  }, [at])
   useEffect(() => { if (shake.length) { const x = setTimeout(() => setShake([]), 350); return () => clearTimeout(x) } }, [shake])
   useEffect(() => { if (won) { const x = setTimeout(() => setSheet(true), 650); return () => clearTimeout(x) } }, [won])
   useEffect(() => { if (stuck) sfx('blocked') }, [stuck])
 
-  const commit = (next: Table, sound: 'card' | 'match' = 'card', helps = s.helps) => {
+  const commit = (next: Table, sound: 'card' | 'home' = 'card', helps = s.helps) => {
     // 힌트대로 두었으면 찾아 둔 풀이를 이어서 쓴다
     const [first, ...rest] = plan.current, now = pack(next)
     plan.current = !first ? [] : first.turns ? (now === pack(turnOver(t, p.draw)) ? [{ ...first, turns: first.turns - 1 }, ...rest] : []) : now === pack(stepOn(t, p.draw, first)) ? rest : []
@@ -61,7 +70,7 @@ function View({ problem: p, state: s, phase, set, submit, pause }: ViewProps<Car
     if (finished(next)) { setAuto(false); setTimeout(() => sfx('win'), 350); return submit(true, state) }
     set(state)
   }
-  const go = (from: number, to: number, n: number) => commit(moveCards(t, from, to, n), to >= HOME ? 'match' : 'card')
+  const go = (from: number, to: number, n: number) => commit(moveCards(t, from, to, n), to >= HOME ? 'home' : 'card')
   const turn = () => { if (play && t.deck.length) commit(turnOver(t, p.draw)); else sfx('blocked') }
   // 남은 것이 올리는 일뿐이면 차례로 올려 준다
   useEffect(() => {
@@ -90,22 +99,25 @@ function View({ problem: p, state: s, phase, set, submit, pause }: ViewProps<Car
     if (!play || auto || !e.isPrimary || e.button > 0 || press.current) return
     // 빠르게 이어 넘기면 날아가는 카드가 눌릴 수 있으므로, 남은 카드의 자리는 그림이 아니라 위치로 안다
     const r = e.currentTarget.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top
-    if (px > colX(6) - g / 2 && py < top + h + 4) { handled.current = Date.now(); buzz('tap'); return turn() }
+    if (px > colX(6) - g / 2 && py < top + h + 4) { handled.current = Date.now(); buzz('soft'); return turn() }
     const el = (e.target as Element).closest<HTMLElement>('[data-c]'); if (!el) return
-    handled.current = Date.now(); buzz('tap')
+    handled.current = Date.now(); buzz('soft')
     const c = Number(el.dataset.c), a = at.get(c)!; if (a.from === -1) return turn()
     if (!a.up || !a.n) return
     press.current = { c, from: a.from, n: a.n, x: e.clientX, y: e.clientY, id: e.pointerId, moved: false }; e.currentTarget.setPointerCapture(e.pointerId)
-    setDrag({ cards: grab(t, a.from, a.n), dx: 0, dy: 0 })
+    setDrag(grab(t, a.from, a.n))
   }
+  const held = (f: (el: HTMLElement) => void) => { const a = press.current; if (a) grab(t, a.from, a.n).forEach(c => { const el = box.current?.querySelector<HTMLElement>(`[data-c="${c}"]`); if (el) f(el) }) }
+  const letGo = () => { held(el => { el.classList.remove('drag'); el.style.translate = '' }); press.current = undefined; setDrag([]) }
   const move = (e: PointerEvent) => {
     const a = press.current; if (!a || a.id !== e.pointerId) return
     const dx = e.clientX - a.x, dy = e.clientY - a.y; if (!a.moved && Math.hypot(dx, dy) < 9) return
-    a.moved = true; setDrag(d => d && { ...d, dx, dy })
+    // 끄는 동안에는 화면 전체를 다시 그리지 않고 그 카드만 옮긴다
+    a.moved = true; held(el => { el.classList.add('drag'); el.style.translate = `${dx}px ${dy}px` })
   }
   const up = (e: PointerEvent) => {
     const a = press.current; if (!a || a.id !== e.pointerId) return
-    press.current = undefined; setDrag(undefined); handled.current = Date.now()
+    letGo(); handled.current = Date.now()
     if (!a.moved) return tap(a.c)
     const from = at.get(a.c)!, cx = from.x + e.clientX - a.x + w / 2, cy = from.y + e.clientY - a.y + h * .4
     const cols = t.cols.map((_, i) => i).filter(i => canMove(t, a.from, i, a.n)).map(i => [i, Math.abs(colX(i) + w / 2 - cx)] as const).sort((x, y) => x[1] - y[1])[0]
@@ -113,7 +125,7 @@ function View({ problem: p, state: s, phase, set, submit, pause }: ViewProps<Car
     if (cy > y0 - h * .5 && cols && cols[1] < w * .95) return go(a.from, cols[0], a.n)
     sfx('blocked')
   }
-  const cancel = () => { press.current = undefined; setDrag(undefined) }
+  const cancel = letGo
   /** 자판과 화면 읽기 도구 */
   const click = (e: MouseEvent | KeyboardEvent) => { if (Date.now() - handled.current < 600) return; const el = (e.target as Element).closest<HTMLElement>('[data-c], [data-stock]'); if (el?.dataset.stock !== undefined) turn(); else if (el) tap(Number(el.dataset.c)) }
 
@@ -144,9 +156,10 @@ function View({ problem: p, state: s, phase, set, submit, pause }: ViewProps<Car
       <button className={`spot stock ${hint?.to === STOCK ? 'aim' : ''}`} data-stock="" aria-label={t.pos === t.deck.length ? '카드 다시 엎기' : `카드 ${p.draw === 1 ? '한 장' : '세 장'} 넘기기, ${t.deck.length - t.pos}장 남음`} style={{ left: colX(6), top, width: w, height: h }}>{t.deck.length > 0 && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.500 10A8 8 0 1 1 4 14" /></svg>}</button>
       {[0, 1, 2, 3].map(i => <i key={i} className={`spot home ${hint?.to === HOME + i ? 'aim' : ''}`} style={{ left: colX(i), top, width: w, height: h }}><Pip s={i} /></i>)}
       {t.cols.map((_, i) => <i key={i} className={`spot ${hint?.to === i ? 'aim' : ''}`} style={{ left: colX(i), top: y0, width: w, height: h }} />)}
-      {[...at].map(([c, a]) => {
-        const d = drag?.cards.includes(c) ? drag : undefined, aim = hint && (hint.cards.includes(c) || (hint.to !== undefined && hint.to >= 0 && ((hint.to < WASTE && t.cols[hint.to]!.at(-1) === c) || (hint.to >= HOME && hint.to !== STOCK && a.from === hint.to && a.n === 1))))
-        return <Card key={c} c={c} w={w} h={h} x={a.x + (d?.dx ?? 0)} y={a.y + (d?.dy ?? 0)} z={a.z + (d ? 500 : 0)} up={a.up} state={`${d ? (d.dx || d.dy ? 'drag' : 'held') : ''} ${shake.includes(c) ? 'shake' : ''} ${aim ? 'aim' : ''} ${a.from === -1 ? (c === t.deck[t.pos] ? '' : 'flat') : a.from === WASTE && a.z < 17 + t.pos ? 'flat' : ''} ${fresh.current && a.from < WASTE && a.from >= 0 ? 'fresh' : ''}`}
+      {/* 그리는 순서가 바뀌면 브라우저가 움직임을 끊으므로 늘 카드 번호 순서로 그린다 */}
+      {Array.from({ length: 52 }, (_, c) => {
+        const a = at.get(c)!, d = drag.includes(c), aim = hint && (hint.cards.includes(c) || (hint.to !== undefined && hint.to >= 0 && ((hint.to < WASTE && t.cols[hint.to]!.at(-1) === c) || (hint.to >= HOME && hint.to !== STOCK && a.from === hint.to && a.n === 1))))
+        return <Card key={c} c={c} w={w} h={h} x={a.x} y={a.y} z={a.z + (d || air.get(c)?.startsWith('go') ? 500 : 0)} up={a.up} state={`${d ? 'held' : ''} ${air.get(c) ?? ''} ${shake.includes(c) ? 'shake' : ''} ${aim ? 'aim' : ''} ${a.from === -1 ? (c === t.deck[t.pos] ? '' : 'flat') : a.from === WASTE && a.z < 17 + t.pos ? 'flat' : ''} ${fresh.current && a.from < WASTE && a.from >= 0 ? 'fresh' : ''}`}
           deal={fresh.current && a.from >= 0 && a.from < WASTE ? `${(a.z - 20) * 70 + a.from * 34}ms` : undefined} label={!a.up ? '뒤집힌 카드' : `${nameOf(c)}, ${a.from < WASTE ? `${a.from + 1}번 줄` : a.from === WASTE ? '넘긴 카드' : '올린 카드'}`} />
       })}
       {hint && <p className="toast" role="status">{hint.text}{hint.to === -1 && <button onClick={rewind}>풀 수 있는 곳까지 되돌리기</button>}</p>}
