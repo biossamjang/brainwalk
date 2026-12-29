@@ -210,6 +210,7 @@ const batchim = (w: string) => { const c = w.charCodeAt(w.length - 1) - 0xac00; 
 describe('속담 완성', () => {
   it('문제마다 오답이 셋이고, 정답과 겹치거나 조사로 답이 드러나지 않는다', () => { for (const p of PROVERBS.flat()) {
     expect(p.wrong.length, p.answer).toBe(3); expect(new Set([p.answer, ...p.wrong]).size, p.answer).toBe(4); expect(p.meaning).toMatch(/요\.$/)
+    if (p.answer.length > 1) expect(p.meaning, `${p.answer}: 뜻풀이에 정답이 드러남`).not.toContain(p.answer)
     if (/^(이|가|을|를|은|는|과|와|으로|로)( |$)/.test(p.after)) p.wrong.forEach(w => expect(batchim(w), `${p.answer}/${w}`).toBe(batchim(p.answer)))
   } })
   it('같은 속담이 두 번 들어 있지 않다', () => { const all = PROVERBS.flat().map(fullProverb); expect(new Set(all).size).toBe(all.length); PROVERBS.forEach(x => expect(x.length).toBeGreaterThanOrEqual(100)) })
