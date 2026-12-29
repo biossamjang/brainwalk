@@ -63,7 +63,7 @@ export const useApp = create<App>((set, get) => {
       if (next) await get().play('day', next)
       else get().go('home')
     },
-    play: async (mode, gameId, level, gameMode) => safely(async () => { const session = await P.newSession(get().settings!.userId, mode, gameId, level, gameMode); await P.saveSession(session); scrollTo(0, 0); return { session, page: 'play', intro: !defOf(gameId).board, outcome: undefined } }),
+    play: async (mode, gameId, level, gameMode) => safely(async () => { const session = await P.newSession(get().settings!.userId, mode, gameId, level, gameMode); await P.saveSession(session); scrollTo(0, 0); return { session, page: 'play', intro: !defOf(gameId).board, outcome: undefined, ...(defOf(gameId).board && { freeLevels: { ...get().freeLevels, [gameId]: session.run.level } }) } }),
     begin: () => { startedAt = Date.now(); set({ intro: false }) },
     setView: view => keep(run({ view })),
     submit: (ok, view, finished = false) => void safely(async () => {
