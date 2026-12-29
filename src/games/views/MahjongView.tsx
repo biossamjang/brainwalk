@@ -63,7 +63,7 @@ function View({ problem: p, state: s, phase, paused, set, submit, pause }: ViewP
 }
 export const mahjongGame: GameDef<MahjongProblem, S> = {
   how: '같은 그림 두 장을 눌러 없애요. 밝은 패만 집을 수 있어요. 위에 다른 패가 없고, 왼쪽이나 오른쪽이 비어 있어야 해요.',
-  board: { layouts: LAYOUTS, unit: '장', tiers: [['쉬움', 1, 8], ['보통', 9, 16], ['어려움', 17, 24]] },
+  board: { bg: 'mahjong', layouts: LAYOUTS, unit: '장', tiers: [['쉬움', 1, 8], ['보통', 9, 16], ['어려움', 17, 24]] },
   make: (level, r, mode) => makeMahjong(level, r, mode === 'goods' ? 'goods' : 'classic'), start: begin, retry: begin,
   hint: () => '', solution: () => '', View,
 }

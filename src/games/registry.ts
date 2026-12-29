@@ -45,7 +45,7 @@ export interface GameDef<P = any, S = any> {
   how: string | ((mode: string) => string)
   make(level: number, r: Rng, mode: string): P
   /** 판을 골라 하는 게임의 배치와 난이도 묶음. 화면을 꽉 채우고, 끝난 뒤의 안내도 View가 맡는다. */
-  board?: { layouts: Layout[]; unit: string; tiers: [name: string, from: number, to: number][] }
+  board?: { bg: 'market' | 'mahjong'; layouts: Layout[]; unit: string; tiers: [name: string, from: number, to: number][] }
   /** 정해 둔 문제 가운데서 내는 게임은 문제의 이름을 돌려준다. 최근에 낸 문제를 피하는 데 쓴다. */
   key?(p: P): string
   start(p: P): S

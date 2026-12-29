@@ -11,7 +11,8 @@ import type { GameDef, ViewProps } from '../registry'
 /** 판의 상태. on은 판에 남아 있는지, tray는 바구니, shelf는 꺼내 둔 것(타일의 번호) */
 interface Spots { on: boolean[]; tray: number[]; shelf: number[] }
 interface S extends Spots { faces: number[]; past: Spots[]; pulls: number; mixes: number; helps: number }
-const HELP = 2, RATIO = 1.08
+/** ROW는 꺼내 둔 타일을 한 줄에 놓는 수 */
+const HELP = 2, RATIO = 1.08, ROW = 9
 const begin = (p: TrioProblem): S => ({ faces: p.faces, on: p.faces.map(() => true), tray: [], shelf: [], past: [], pulls: HELP, mixes: HELP, helps: 0 })
 const pathOf = (f: number) => PATHS.item(ITEM_IDS[f]!), nameOf = (f: number) => ITEMS[ITEM_IDS[f]!]
 
@@ -56,7 +57,7 @@ function View({ problem: p, state: s, phase, set, submit, pause }: ViewProps<Tri
     const loose = covers.map((c, i) => (s.shelf.includes(i) ? [] : c.filter(j => !s.shelf.includes(j)))), on = s.on.map((x, i) => x || s.shelf.includes(i))
     set({ ...s, faces: remix(s.faces, loose, { on, tray: s.tray.map(i => s.faces[i]!) }, Math.random), past: [], mixes: s.mixes - 1, helps: s.helps + 1 })
   }
-  const seen = show?.tray ?? s.tray, small = Math.min(slot, 44, (size[0] - 28) / Math.max(1, s.shelf.length) - 4)
+  const seen = show?.tray ?? s.tray, small = Math.min(slot, 44, (size[0] - 28) / Math.min(ROW, Math.max(1, s.shelf.length)) - 4)
   const next = p.stage < TRIO_STAGES ? { stage: p.stage + 1, name: TRIOS[p.stage]!.name } : undefined
 
   return <div className="trio">
@@ -66,7 +67,7 @@ function View({ problem: p, state: s, phase, set, submit, pause }: ViewProps<Tri
       {spots.map((a, i) => s.on[i] && <Tile key={`${i}-${s.faces[i]}`} i={i} x={left0 + a.x / 2 * w} y={top0 + a.y / 2 * h - a.z * lift * w} z={a.z * 1000 + a.y * 20 + a.x} w={w} h={h} path={pathOf(s.faces[i]!)} name={nameOf(s.faces[i]!)} tap={tap}
         delay={fresh.current ? a.z * 110 + (a.x + a.y) * 12 : 0} state={`goods ${a.z ? 'high' : ''} ${open.has(i) ? '' : 'shut'} ${shake === i ? 'shake' : ''} ${fresh.current ? 'fresh' : ''}`} />)}
     </div>}</div>
-    {s.shelf.length > 0 && <div className="shelfrow" aria-label="꺼내 둔 타일" style={{ height: small * RATIO + 8, '--side': side(3, '#b98a55') } as CSSProperties}>{s.shelf.map((i, k) => <Tile key={i} i={i} x={(size[0] - s.shelf.length * (small + 4)) / 2 + k * (small + 4)} y={2} z={1} w={small} h={small * RATIO} path={pathOf(s.faces[i]!)} name={nameOf(s.faces[i]!)} state="goods" tap={tap} />)}</div>}
+    {s.shelf.length > 0 && <div className="shelfrow" aria-label="꺼내 둔 타일" style={{ height: Math.ceil(s.shelf.length / ROW) * (small * RATIO + 5) + 3, '--side': side(3, '#b98a55') } as CSSProperties}>{s.shelf.map((i, k) => <Tile key={i} i={i} x={(size[0] - Math.min(ROW, s.shelf.length) * (small + 4)) / 2 + (k % ROW) * (small + 4)} y={2 + Math.floor(k / ROW) * (small * RATIO + 5)} z={1} w={small} h={small * RATIO} path={pathOf(s.faces[i]!)} name={nameOf(s.faces[i]!)} state="goods" tap={tap} />)}</div>}
     <div className={`basket ${s.tray.length >= SLOTS - 1 && !show ? 'tight' : ''}`} ref={tray} role="group" aria-label={`바구니 ${s.tray.length}/${SLOTS}: ${s.tray.map(i => nameOf(s.faces[i]!)).join(', ') || '비어 있음'}`} style={{ width: SLOTS * slot + (SLOTS - 1) * 4 + 12, height: slot * RATIO + 12, '--side': side(3, '#b98a55') } as CSSProperties}>
       {Array.from({ length: SLOTS }, (_, k) => <u key={k} style={{ left: 6 + k * (slot + 4), width: slot }} />)}
       {seen.map((i, k) => { const hit = show?.hit.includes(i), c = come?.i === i ? come : undefined
@@ -80,6 +81,6 @@ function View({ problem: p, state: s, phase, set, submit, pause }: ViewProps<Tri
 }
 export const trioGame: GameDef<TrioProblem, S> = {
   how: '타일을 누르면 아래 바구니로 가요. 같은 그림 셋이 모이면 사라져요. 일곱 칸이 다 차기 전에 모두 치우세요. 밝은 타일만 누를 수 있어요.',
-  board: { layouts: TRIOS, unit: '개', tiers: [['쉬움', 1, 9], ['보통', 10, 20], ['어려움', 21, 30]] },
+  board: { bg: 'market', layouts: TRIOS, unit: '개', tiers: [['쉬움', 1, 9], ['보통', 10, 20], ['어려움', 21, 30]] },
   make: (level, r) => makeTrio(level, r), start: begin, retry: begin, hint: () => '', solution: () => '', View,
 }

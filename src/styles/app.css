@@ -145,10 +145,15 @@ section { display: grid; gap: var(--bw-gap); } .album { display: grid; gap: 16px
 .big .stagegame .playbar button { font-size: .85rem; padding: 4px 8px; } .big .stagegame .playbar h1 { font-size: 1rem; } .big .count { font-size: .85rem; gap: 6px; } .big .count b { font-size: .95rem; } .big .tools button { font-size: .95rem; } .big .tools svg { width: 20px; height: 20px; }
 
 /* 타일 매치: 시장 좌판 */
-.G14.stagegame { background: repeating-linear-gradient(90deg, #0000 0 62px, #5d371a55 62px 64px), repeating-linear-gradient(90deg, #ffffff0a 0 64px, #0000000a 64px 128px), linear-gradient(#c68f58, #a56d3c 60%, #8a5529); }
+.G14.stagegame { background: linear-gradient(#bd8650, #a87240); }
+/* 배경 그림. 천막의 끝(그림 너비의 27%)이 늘 제목 줄 바로 아래로 조금 내려오게 놓는다. */
+.stagegame { position: relative; isolation: isolate; } .gamebg { position: absolute; inset: 0; z-index: -1; overflow: hidden; container-type: size; } .gamebg img { position: absolute; display: block; max-width: none; }
+.gamebg.bg-mahjong img { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+.gamebg.bg-market img { --s: max(100cqw, (100cqh - 78px) / 1.5); width: var(--s); height: auto; left: calc((100cqw - var(--s)) / 2); top: calc(78px - var(--s) * .27); }
+.gamebg.bg-market::after { content: ''; position: absolute; inset: 52px 0 0; background: #c48d5c; mix-blend-mode: multiply; }
 .G14 .playbar { background: #6b3f1f; } .G14 .playbar button { background: #8a5630; border-color: #d3a877; } .G14 .tools button { border-color: #e0b988; background: linear-gradient(#9a6236, #7a4823); }
 .trio { flex: 1; min-height: 0; display: flex; flex-direction: column; color: #fff; } .trio .felt { isolation: isolate; }
-.awning { flex: none; height: 22px; background: repeating-linear-gradient(90deg, #c9402f 0 32px, #fff6e6 32px 64px); -webkit-mask: radial-gradient(circle at 16px 6px, #000 15.500px, #0000 16px) 0 0/32px 22px repeat-x, linear-gradient(#000 0 0) 0 0/100% 7px no-repeat; mask: radial-gradient(circle at 16px 6px, #000 15.500px, #0000 16px) 0 0/32px 22px repeat-x, linear-gradient(#000 0 0) 0 0/100% 7px no-repeat; }
+.awning { flex: none; height: 24px; }
 .trio .tile { background: linear-gradient(150deg, #fffef8, #fbf3df 70%, #f0e3c4); border-radius: 16%; } .trio .tile.goods img { inset: 7%; width: 86%; height: 86%; } .trio .tile.shut::after { background: #3b250e80; }
 .shelfrow { position: relative; flex: none; margin-bottom: 4px; }
 .basket { position: relative; z-index: 5; flex: none; margin: 0 auto 4px; border-radius: 16px; background: linear-gradient(#5c3517, #70431f); box-shadow: inset 0 3px 8px #0008, 0 0 0 3px #e3bd8b; } .basket u { position: absolute; top: 6px; bottom: 6px; border-radius: 10px; background: #0000002e; } .basket.tight { animation: tight .8s ease-in-out infinite alternate; } @keyframes tight { to { box-shadow: inset 0 3px 8px #0008, 0 0 0 4px #ff8a65; } }
@@ -159,3 +164,4 @@ section { display: grid; gap: var(--bw-gap); } .album { display: grid; gap: 16px
 @media (prefers-reduced-motion: reduce) { .basket .come, .basket .pop, .basket.tight { animation: none; } .basket .pop { opacity: 0; } }
 .big .tools button { gap: 4px; } .big .tools em { min-width: 20px; height: 20px; font-size: .8rem; }
 .tools svg { flex: none; } @media (max-width: 350px) { .trio .tools svg { display: none; } }
+.G14 .tools button:disabled { opacity: .65; } .G14 .tools button { gap: 4px; } .G14 .tools svg { width: 21px; height: 21px; }
