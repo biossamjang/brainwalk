@@ -2,8 +2,8 @@
  * 누르는 느낌: 게임 조각은 손가락을 뗄 때가 아니라 닿는 순간 반응하고, 누를 때마다 짧게 진동한다.
  * 진동은 안드로이드에서만 된다. 아이폰은 웹 앱의 진동을 지원하지 않는다.
  */
-type Feel = 'tap' | 'match' | 'blocked' | 'win'
-const FEEL: Record<Feel, number | number[]> = { tap: 18, match: [25, 45, 40], blocked: [12, 45, 12], win: [40, 60, 40, 60, 120] }
+type Feel = 'tap' | 'soft' | 'match' | 'blocked' | 'win'
+const FEEL: Record<Feel, number | number[]> = { tap: 18, soft: 10, match: [25, 45, 40], blocked: [12, 45, 12], win: [40, 60, 40, 60, 120] }
 let on = true
 export const canBuzz = typeof navigator !== 'undefined' && 'vibrate' in navigator
 export const setBuzz = (v: boolean) => { on = v }
