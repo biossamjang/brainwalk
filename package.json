@@ -1,14 +1,15 @@
 {
   "name": "brainwalk",
   "private": true,
-  "version": "0.15.0",
+  "version": "0.16.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
     "test": "vitest run",
-    "assets": "node scripts/assets.mjs"
+    "assets": "node scripts/assets.mjs",
+    "deals": "node scripts/deals.mjs"
   },
   "dependencies": {
     "idb": "^8.0.4",

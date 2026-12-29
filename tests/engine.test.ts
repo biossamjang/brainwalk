@@ -6,6 +6,8 @@ import { DOUBLES, GROUPS } from '../src/games/data/groups'
 import { GROUP_LEVELS, makeGroup } from '../src/games/group'
 import { FACES, LAYOUTS } from '../src/games/data/mahjong'
 import { STAGES, hintPair, isFree, linksOf, makeMahjong, over, playout, reshuffle } from '../src/games/mahjong'
+import { DEALS } from '../src/games/data/deals'
+import { HOME, SOLO, SOLO_STAGES, WASTE, canFinish, canMove, dealOut, deckOf, finished, grab, makeCards as dealCards, moveCards, pack, solveCards, stepOn, turnOver, unpack } from '../src/games/solitaire'
 import { TRIOS } from '../src/games/data/trio'
 import { TRIO_STAGES, coversOf, drop, makeTrio, openOf, remix, trioKinds, tryOut } from '../src/games/trio'
 import { WATERS, amount, full, makeWater, pour, solve, solved, veilOf } from '../src/games/water'
@@ -306,3 +308,14 @@ describe('타일 매치', () => {
     const next = remix(faces, covers, { on, tray }, r), of = (f: number[]) => f.filter((_, i) => on[i]).sort((a, b) => a - b); expect(of(next)).toEqual(of(faces)); next.forEach((f, i) => { if (!on[i]) expect(f).toBe(faces[i]) }) })
 })
 it('자유 게임의 종류에 모든 게임이 한 번씩 들어 있다', () => expect(KINDS.flatMap(k => k[1]).sort()).toEqual(GAMES.map(g => g.id).sort()))
+describe('솔리테어', () => {
+  const card = (s: number, n: number) => s * 13 + n - 1
+  it('카드 52장이 한 번씩 나오고, 판마다 배치가 40개이며 겹치지 않는다', () => { expect(DEALS.length).toBe(SOLO_STAGES); expect(new Set(DEALS.flat()).size).toBe(40 * SOLO_STAGES); for (const d of DEALS) for (const n of d.slice(0, 5)) expect([...deckOf(n)].sort((a, b) => a - b)).toEqual(Array.from({ length: 52 }, (_, i) => i)) })
+  it('배치를 모두 끝까지 풀 수 있고, 찾은 풀이가 규칙에 맞는다', () => DEALS.forEach((list, i) => list.slice(0, 6).forEach(n => { const { draw } = SOLO[i]!; let t = dealOut(deckOf(n)); const plan = solveCards(t, draw); expect(plan, `${i + 1}판 ${n}`).toBeTruthy()
+    for (const s of plan!) { let x = t; for (let k = 0; k < s.turns; k++) x = turnOver(x, draw); expect(canMove(x, s.from, s.to, s.n)).toBe(true); t = stepOn(t, draw, s); expect(t.cols.flat().length + t.deck.length + t.home.reduce((a, b) => a + b)).toBe(52) } expect(finished(t)).toBe(true) })))
+  it('색을 번갈아 하나 작은 카드만 놓고, 빈 줄에는 K만 놓는다', () => { const t = { cols: [[card(0, 8)], [card(1, 7)], [card(3, 7)], [], [card(2, 13), card(0, 12)], [card(1, 1)], [card(0, 2)]], shut: [0, 0, 0, 0, 0, 0, 0], deck: [], pos: 0, home: [0, 0, 0, 0] }
+    expect(canMove(t, 1, 0)).toBe(true); expect(canMove(t, 2, 0)).toBe(false); expect(canMove(t, 1, 3)).toBe(false); expect(canMove(t, 4, 3, 2)).toBe(true); expect(canMove(t, 5, HOME)).toBe(true); expect(canMove(t, 6, HOME)).toBe(false); expect(moveCards(t, 4, 3, 2).cols[3]).toEqual([card(2, 13), card(0, 12)]) })
+  it('카드를 넘기고 다시 엎는다. 세 장씩이면 마지막에는 남은 만큼만 넘긴다', () => { const t = { ...dealOut(deckOf(1)), deck: [1, 2, 3, 4, 5] }; const a = turnOver(t, 3), b = turnOver(a, 3); expect([a.pos, b.pos, turnOver(b, 3).pos]).toEqual([3, 5, 0]); expect(grab(a, WASTE)).toEqual([3]); expect(moveCards({ ...a, cols: [[], ...t.cols.slice(1)] }, WASTE, 0).deck).toEqual([1, 2, 4, 5]) })
+  it('되돌리기 기록을 그대로 되살린다', () => { let t = dealOut(dealCards(25, seeded(3)).deck); t = turnOver(t, 3); expect(unpack(pack(t))).toEqual(t); const e = { cols: [[], [], [], [], [], [], []], shut: [0, 0, 0, 0, 0, 0, 0], deck: [], pos: 0, home: [13, 13, 13, 13] }; expect(unpack(pack(e))).toEqual(e); expect(canFinish(e, 3)).toBe(true) })
+})
+

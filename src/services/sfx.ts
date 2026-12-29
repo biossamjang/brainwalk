@@ -1,7 +1,7 @@
 import { audioContext } from './music'
 import { buzz } from './touch'
 /** 짧은 효과음. 음원 파일 없이 그 자리에서 만든다. */
-type Sound = 'tap' | 'match' | 'blocked' | 'shuffle' | 'win' | 'pick' | 'pour'
+type Sound = 'tap' | 'match' | 'blocked' | 'shuffle' | 'win' | 'pick' | 'pour' | 'card'
 let on = true
 export const setEffects = (v: boolean) => { on = v }
 function note(c: AudioContext, at: number, hz: number, len: number, vol: number, type: OscillatorType = 'sine') {
@@ -34,6 +34,7 @@ export function sfx(s: Sound) {
   try {
     if (s === 'tap') clack(c, 0, 2200, .5)
     if (s === 'pick') { note(c, 0, 1960, .16, .07); note(c, .01, 2940, .1, .03) }
+    if (s === 'card') { clack(c, 0, 3400, .22); clack(c, .025, 1300, .3) }
     if (s === 'pour') water(c)
     if (s === 'blocked') { clack(c, 0, 500, .5); note(c, 0, 150, .12, .12) }
     if (s === 'match') { clack(c, .12, 2600, .7); note(c, .14, 784, .35, .1); note(c, .22, 1175, .5, .1) }

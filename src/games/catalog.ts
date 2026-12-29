@@ -16,7 +16,7 @@ export const GAMES: GameInfo[] = [
   g('G10', '색 물 나누기', '3~5분', false, 30),
   g('G11', '마작 짝 맞추기', '5분', false, 24),
   g('G14', '타일 매치', '5분', false, 30),
-  g('G12', '솔리테어', '자유', false, 5),
+  g('G12', '솔리테어', '5~10분', false, 30),
 ]
 /** 자유 게임 화면에서 묶는 종류 */
 export const KINDS: [name: string, games: GameId[]][] = [

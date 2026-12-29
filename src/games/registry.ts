@@ -16,6 +16,7 @@ import { groupGame } from './views/GroupView'
 import { waterGame } from './views/WaterView'
 import { mahjongGame } from './views/MahjongView'
 import { trioGame } from './views/TrioView'
+import { soloGame } from './views/SoloView'
 
 export interface ViewProps<P, S> {
   problem: P
@@ -54,7 +55,7 @@ export interface GameDef<P = any, S = any> {
   solution(p: P): ReactNode
   View: ComponentType<ViewProps<P, S>>
 }
-const DEFS: Partial<Record<GameId, GameDef>> = { G01: pathGame, G02: shopGame, G03: changeGame, G04: cardGame, G05: flagGame, G06: glanceGame, G07: sequenceGame, G08: proverbGame, G09: initialGame, G13: groupGame, G10: waterGame, G11: mahjongGame, G14: trioGame }
+const DEFS: Partial<Record<GameId, GameDef>> = { G01: pathGame, G02: shopGame, G03: changeGame, G04: cardGame, G05: flagGame, G06: glanceGame, G07: sequenceGame, G08: proverbGame, G09: initialGame, G13: groupGame, G10: waterGame, G11: mahjongGame, G14: trioGame, G12: soloGame }
 export const PLAYABLE = Object.keys(DEFS) as GameId[]
 export const defOf = (id: GameId): GameDef => DEFS[id]!
 export const modesOf = (id: GameId) => Object.keys(defOf(id).modes ?? { base: '' })
@@ -63,5 +64,6 @@ export const nameOf = (id: GameId, mode = 'base') => defOf(id)?.modes?.[mode] ??
 export const howOf = (id: GameId, mode: string) => { const h = defOf(id).how; return typeof h === 'string' ? h : h(mode) }
 export const maxLevelOf = (id: GameId) => (id === 'G02' ? shopMaxLevel() : gameOf(id).maxLevel)
 /** 다 푼 판의 번호를 담는 설정 항목 */
-export const wonKey = (id: GameId): 'mahjong' | 'trio' | 'water' => (id === 'G14' ? 'trio' : id === 'G10' ? 'water' : 'mahjong')
+const WON = { G10: 'water', G11: 'mahjong', G12: 'cards', G14: 'trio' } as const
+export const wonKey = (id: GameId) => WON[id as keyof typeof WON]
 export const wonOf = (s: Settings, id: GameId) => s[wonKey(id)]
