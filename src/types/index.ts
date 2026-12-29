@@ -60,5 +60,7 @@ export interface Settings {
   trio: number[]
   /** 다 푼 색 물 나누기 판. 0.13.0 전의 기록에는 없다. */
   water: number[]
+  /** 다 푼 솔리테어 판. 0.16.0 전의 기록에는 없다. */
+  cards: number[]
   favorites: GameId[]; practiced: boolean
 }

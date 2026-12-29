@@ -29,7 +29,8 @@ export function openTouch() {
     if (!e.isTrusted) return
     // 닿는 순간 이미 처리했으니 손을 뗄 때 오는 클릭은 버린다. 그 사이 나타난 버튼이 눌리는 것도 막는다.
     if (e.detail > 0 && (down || performance.now() < until)) { until = 0; e.stopImmediatePropagation(); e.preventDefault(); return }
-    if (e.target instanceof Element && e.target.closest('button:not(:disabled), summary, .file')) buzz('tap')
+    // 솔리테어의 카드는 누를 때 스스로 알린다
+    if (e.target instanceof Element && !(e.detail && e.target.closest('.solo .felt')) && e.target.closest('button:not(:disabled), summary, .file')) buzz('tap')
   }, true)
   // 아이폰은 이 듣개가 있어야 누르는 동안의 모양(:active)이 보인다
   document.addEventListener('touchstart', () => {}, { passive: true })
