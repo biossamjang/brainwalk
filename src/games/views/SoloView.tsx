@@ -164,6 +164,6 @@ function Thumb({ n }: { n: number }) {
 }
 export const soloGame: GameDef<CardsProblem, S> = {
   how: '카드를 누르면 갈 수 있는 곳으로 옮겨 가요. 끌어서 옮겨도 돼요. 아래 줄에는 색을 번갈아 큰 수부터 놓고, 빈 줄에는 K만 놓아요. 위의 네 자리에 A부터 K까지 모두 올리면 끝나요.',
-  board: { names: SOLO.map(x => x.name), note: n => (SOLO[n - 1]!.draw === 1 ? '한 장씩' : '세 장씩'), Thumb, tiers: [['쉬움', 1, 9], ['보통', 10, 20], ['어려움', 21, 30]] },
+  board: { bg: 'cards', names: SOLO.map(x => x.name), note: n => (SOLO[n - 1]!.draw === 1 ? '한 장씩' : '세 장씩'), Thumb, tiers: [['쉬움', 1, 9], ['보통', 10, 20], ['어려움', 21, 30]] },
   make: makeCards, key: p => p.deck.slice(0, 8).join(), start: begin, retry: begin, hint: () => '', solution: () => '', View,
 }

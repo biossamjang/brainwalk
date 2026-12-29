@@ -118,6 +118,6 @@ function Thumb({ n }: { n: number }) {
 }
 export const waterGame: GameDef<WaterProblem, S> = {
   how: '병을 누르고 다른 병을 누르면 맨 위의 물이 옮겨져요. 같은 색 위나 빈 병에만 부을 수 있어요. 한 병에 한 색씩 모으면 끝나요. 물음표는 위의 물을 비우면 색이 보여요.',
-  board: { names: WATERS.map(w => w.name), note: n => { const { colors, veiled } = WATERS[n - 1]!; return `${colors}가지 색${veiled ? ' · ?' : ''}` }, Thumb, tiers: [['쉬움', 1, 9], ['보통', 10, 20], ['어려움', 21, 30]] },
+  board: { bg: 'water', names: WATERS.map(w => w.name), note: n => { const { colors, veiled } = WATERS[n - 1]!; return `${colors}가지 색${veiled ? ' · ?' : ''}` }, Thumb, tiers: [['쉬움', 1, 9], ['보통', 10, 20], ['어려움', 21, 30]] },
   make: (level, r) => makeWater(level, r), start: begin, retry: begin, hint: () => '', solution: () => '', View,
 }
