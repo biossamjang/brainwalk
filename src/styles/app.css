@@ -202,3 +202,6 @@ button { transition: transform .08s, filter .08s; } button:active:not(:disabled)
 .playbar h1 { font-size: 1.2rem; } .big .playbar h1 { font-size: .95rem; } .big .playbar button { font-size: .85rem; padding: 4px 7px; } .big .playbar .progress { font-size: .8rem; }
 .big .playing .cards .goods > span, .big .playing .shelf.wide .goods > span { font-size: .85rem; letter-spacing: -.06em; } .big .playing .shoplist .goods > span { font-size: 1.05rem; }
 .room button { min-width: 0; min-height: 0; } .playing .room { overflow: hidden; }
+.playing .in { gap: 4px; } .playing .in .word { min-height: 38px; padding: 0 7px; line-height: 1.2; } .playing .in .word.sure { min-height: 28px; padding: 0 3px; }
+.playing .tray.many { gap: 5px; } .playing .tray.many .word { min-height: 42px; padding: 0 8px; font-size: 1.1rem; }
+@media (max-height: 580px) { .playing .box { min-height: 72px; } .playing .box .name { min-height: 26px; } .playing .acts button { min-height: 50px; } }
