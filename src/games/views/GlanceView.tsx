@@ -1,4 +1,4 @@
-import { Countdown, josa } from '../../components/ui'
+import { Countdown, josa, rows } from '../../components/ui'
 import { Goods } from '../../components/Goods'
 import { ITEMS } from '../items'
 import { makeGlance, makeSearch, type GlanceProblem, type SearchProblem } from '../glance'
@@ -12,8 +12,8 @@ const place = (c: number) => `${Math.floor(c / 3) + 1}줄 ${(c % 3) + 1}칸`
 function Glance({ problem: p, state: s, phase, paused, noTimeLimit, set, submit, useHelp, say }: ViewProps<GlanceProblem, S>) {
   const show = phase !== 'play' || s.stage === 'look'
   const go = () => { set({ ...s, stage: 'answer' }); say('물음표 자리에 있던 그림을 고르세요.') }
-  const board = <div className="spots">{p.cells.map((x, i) => <div key={i} className={i === p.ask && (!show || phase !== 'play') ? 'asked' : ''} role={x || i === p.ask ? 'img' : undefined}
-    aria-label={show && x ? `${place(i)}, ${ITEMS[x]}` : !show && i === p.ask ? `${place(i)}, 물음표` : undefined}>{show ? x && <Goods face={x} /> : i === p.ask && <b>?</b>}</div>)}</div>
+  const board = <div className="room" style={rows(3)}><div className="spots">{p.cells.map((x, i) => <div key={i} className={i === p.ask && (!show || phase !== 'play') ? 'asked' : ''} role={x || i === p.ask ? 'img' : undefined}
+    aria-label={show && x ? `${place(i)}, ${ITEMS[x]}` : !show && i === p.ask ? `${place(i)}, 물음표` : undefined}>{show ? x && <Goods face={x} /> : i === p.ask && <b>?</b>}</div>)}</div></div>
   if (phase !== 'play') return board
   if (s.stage === 'look') return <>
     <p className="ask">어떤 그림이 어디에 있는지 보세요.</p>{board}
@@ -21,8 +21,8 @@ function Glance({ problem: p, state: s, phase, paused, noTimeLimit, set, submit,
     <button className="primary" onClick={go}>다 봤어요</button>
   </>
   return <>
-    <p className="ask">물음표 자리에 있던 그림은 무엇이었나요?</p>{board}
-    <div className={`shelf ${p.choices.length === 4 ? 'four' : ''}`}>{p.choices.map(x => <button key={x} onClick={() => submit(x === p.answer, s)}><Goods face={x} /></button>)}</div>
+    <p className="ask">물음표 자리에 있던 그림을 고르세요.</p>{board}
+    <div className={`shelf final ${p.choices.length === 4 ? 'four' : ''}`}>{p.choices.map(x => <button key={x} onClick={() => submit(x === p.answer, s)}><Goods face={x} /></button>)}</div>
     <button className="secondary" onClick={() => useHelp(begin())}>그림 다시 보기</button>
   </>
 }
@@ -36,7 +36,7 @@ function Search({ problem: p, state: s, phase, set, submit }: ViewProps<SearchPr
   }
   return <>
     {phase === 'play' && <div className="target" aria-live="polite"><Goods face={p.target} /><p className="ask">{josa(ITEMS[p.target], '을', '를')} 모두 찾으세요. {s.found.length}/{p.count}</p></div>}
-    {phase !== 'hint' && <div className="cards search" style={{ gridTemplateColumns: `repeat(${p.cells.length === 9 ? 3 : 4}, 1fr)` }}>{p.cells.map((x, i) => {
+    {phase !== 'hint' && <div className="cards search" style={{ gridTemplateColumns: `repeat(${p.cells.length === 9 ? 3 : 4}, 1fr)`, ...rows(p.cells.length / (p.cells.length === 9 ? 3 : 4)) }}>{p.cells.map((x, i) => {
       const hit = s.found.includes(i) || (over && x === p.target)
       return <button key={i} className={`up ${hit ? 'found' : ''}`} disabled={phase !== 'play' || hit} onClick={() => tap(i)} aria-label={`${ITEMS[x]}${hit ? ', 찾음' : ''}`}><Goods face={x} />{hit && <span className="tick" aria-hidden="true">✓</span>}</button>
     })}</div>}

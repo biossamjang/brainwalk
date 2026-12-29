@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Countdown } from '../../components/ui'
+import { Countdown, rows } from '../../components/ui'
 import { Goods, faceName } from '../../components/Goods'
 import { useApp } from '../../services/store'
 import { isGoodCards, makeCards, type CardProblem } from '../cards'
@@ -33,7 +33,7 @@ function View({ problem: p, state: s, phase, paused, noTimeLimit, set, submit, s
   const cols = p.deck.length === 6 ? 3 : 4
   return <>
     {phase === 'play' && <p className="ask" aria-live="polite">{looking ? '카드를 잠깐 봐 두세요.' : s.open.length === 1 ? `${faceName(p.deck[s.open[0]!]!)}의 짝을 찾으세요.` : miss ? '다른 그림이에요. 이어서 찾아보세요.' : `같은 그림 두 장을 찾으세요. ${s.found.length / 2}/${p.pairs}쌍`}</p>}
-    <div className="cards" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>{p.deck.map((f, i) => {
+    <div className="cards" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, ...rows(p.deck.length / cols) }}>{p.deck.map((f, i) => {
       const found = s.found.includes(i), up = all || found || s.open.includes(i)
       return <button key={i} className={`${up ? 'up' : `back${back}`} ${found ? 'found' : ''}`} disabled={all || found} onClick={() => flip(i)} aria-label={up ? `${i + 1}번 카드, ${faceName(f)}${found ? ', 찾음' : ''}` : `${i + 1}번 카드, 뒤집혀 있음`}>{up ? <Goods face={f} /> : <span aria-hidden="true">?</span>}</button>
     })}</div>

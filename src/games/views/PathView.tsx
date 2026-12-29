@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Countdown } from '../../components/ui'
+import { Countdown, rows } from '../../components/ui'
 import type { GameDef, ViewProps } from '../registry'
 import { fitSize, makePath, tapPath, type PathProblem } from '../path'
 
@@ -11,7 +11,7 @@ const begin = (p: PathProblem): S => ({ stage: 'show', cells: [p.path[0]!], note
 function Board({ p, cells, onTap }: { p: PathProblem; cells: number[]; onTap?: (c: number) => void }) {
   const goal = p.path.at(-1)!, n = p.size
   const at = (c: number) => `${(c % n) * 60 + 28},${Math.floor(c / n) * 60 + 28}`
-  return <div className="board" style={{ gridTemplateColumns: `repeat(${n}, 1fr)`, maxWidth: n * 88 }}>
+  return <div className="room" style={rows(n)}><div className="board" style={{ gridTemplateColumns: `repeat(${n}, 1fr)`, maxWidth: n * 88 }}>
     <svg viewBox={`0 0 ${n * 60 - 4} ${n * 60 - 4}`} aria-hidden="true"><polyline points={cells.map(at).join(' ')} /></svg>
     {Array.from({ length: n * n }, (_, c) => {
       const k = cells.indexOf(c), start = c === p.path[0], end = c === goal
@@ -19,7 +19,7 @@ function Board({ p, cells, onTap }: { p: PathProblem; cells: number[]; onTap?: (
       return <button key={c} className={`${k >= 0 ? 'on' : ''} ${end ? 'end' : ''}`} disabled={!onTap} onClick={() => onTap?.(c)}
         aria-label={`${Math.floor(c / n) + 1}줄 ${(c % n) + 1}칸${mark ? `, ${end && k > 0 ? `${k}번째, 집` : mark}` : ''}`}><span>{mark}</span></button>
     })}
-  </div>
+  </div></div>
 }
 function View({ problem: p, state: s, phase, paused, noTimeLimit, set, submit, useHelp, remake, say }: ViewProps<PathProblem, S>) {
   const fit = useRef(remake); fit.current = remake

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Countdown } from '../../components/ui'
+import { Countdown, rows } from '../../components/ui'
 import { makeNumber, makeOrder, numberAnswer, type NumberProblem, type OrderProblem } from '../sequence'
 import type { GameDef, ViewProps } from '../registry'
 
@@ -32,10 +32,10 @@ function Order({ problem: p, state: s, phase, paused, noTimeLimit, retrying, set
   const last = s.typed.at(-1)
   return <>
     {phase === 'play' && <p className="ask" aria-live="polite">{looking ? '불이 켜지는 순서를 보세요.' : `켜진 순서대로 누르세요. ${s.typed.length}/${p.order.length}`}</p>}
-    {phase !== 'hint' && <div className="pads" style={{ gridTemplateColumns: `repeat(${p.pads === 4 ? 2 : 3}, 1fr)` }}>{Array.from({ length: p.pads }, (_, i) => {
+    {phase !== 'hint' && <div className="room" style={rows(p.pads === 4 ? 2 : 3)}><div className="pads" style={{ gridTemplateColumns: `repeat(${p.pads === 4 ? 2 : 3}, 1fr)` }}>{Array.from({ length: p.pads }, (_, i) => {
       const at = done ? p.order.flatMap((x, k) => (x === i ? [k + 1] : [])).join(', ') : ''
       return <button key={i} className={lit === i ? 'lit' : at ? 'was' : !looking && !done && last === i ? 'last' : ''} disabled={looking || done} onClick={() => tap(i)} aria-label={`${i + 1}번 칸${lit === i ? ', 켜짐' : at ? `, ${at}번째` : ''}`}>{lit === i ? '●' : at}</button>
-    })}</div>}
+    })}</div></div>}
     {phase === 'play' && !looking && <button className="secondary" onClick={() => useHelp(begin())}>순서 다시 보기</button>}
   </>
 }
@@ -55,10 +55,9 @@ function Numbers({ problem: p, state: s, phase, paused, noTimeLimit, set, submit
   return <>
     <p className="ask">외운 숫자를 {p.reverse ? <u>거꾸로</u> : '그대로'} 누르세요.</p>
     <p className="digits" aria-live="polite">{p.digits.map((_, i) => s.typed[i] ?? '_').join(' ')}</p>
-    <div className="keys">{[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => <button key={d} disabled={full} onClick={() => set({ ...s, typed: [...s.typed, d] })}>{d}</button>)}
+    <div className="keys" style={rows(4)}>{[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => <button key={d} disabled={full} onClick={() => set({ ...s, typed: [...s.typed, d] })}>{d}</button>)}
       <button className="wide" disabled={!s.typed.length} onClick={() => set({ ...s, typed: s.typed.slice(0, -1) })}>하나 지우기</button><button disabled={full} onClick={() => set({ ...s, typed: [...s.typed, 0] })}>0</button></div>
-    <button className="primary" disabled={!full} onClick={() => submit(s.typed.join() === answer.join(), s)}>다 눌렀어요</button>
-    <button className="secondary" onClick={() => useHelp(begin())}>숫자 다시 보기</button>
+    <div className="acts"><button className="secondary" onClick={() => useHelp(begin())}>숫자 다시 보기</button><button className="primary" disabled={!full} onClick={() => submit(s.typed.join() === answer.join(), s)}>다 눌렀어요</button></div>
   </>
 }
 const View = (v: ViewProps<P, S>) => (v.problem.mode === 'base' ? <Order {...(v as ViewProps<OrderProblem, S>)} /> : <Numbers {...(v as ViewProps<NumberProblem, S>)} />)

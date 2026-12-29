@@ -60,9 +60,8 @@ function View({ problem: p, state: s, phase, paused, noTimeLimit, set, submit, c
       const next: Act = flags[side] === 'up' ? 'down' : 'up'
       return <button key={side} disabled={told || s.done.includes(side)} onClick={() => act({ side, act: next })} aria-label={`${NAME[side]} ${next === 'up' ? '올리기' : '내리기'}`}><Flag side={side} act={flags[side]} /></button>
     })}</div>
-    <button className="secondary" disabled={told} onClick={() => act('keep')}>그대로 두기</button>
+    <button className="secondary" disabled={told} onClick={() => act('keep')}>그대로 두기 <small>(구령 {s.at + 1}/5)</small></button>
     {!noTimeLimit && <Countdown ms={s.slow ? p.ms * 1.5 : p.ms} running={!paused && !told} onDone={() => act('keep')} id={`${s.at}-${s.slow}`} />}
-    <p className="note">구령 {s.at + 1}/5</p>
   </>
 }
 export const flagGame: GameDef<FlagProblem, S> = {

@@ -12,7 +12,7 @@ export function buzz(f: Feel) { if (on && canBuzz) try { navigator.vibrate(FEEL[
 /** 화면을 밀 일이 없는 자리의 조각 */
 const NOW = '.felt .tile, .shelfrow .tile, .tube, .flags button'
 /** 화면이 길어 밀어야 할 때는 잘못 눌리지 않게 손을 뗄 때 반응하는 조각 */
-const FITS = '.pads button, .keys button, .cards button, .board button'
+const FITS = '.pads button, .keys button, .cards button, .board button, .shelf:not(.final) button, .tiles button, .cash button'
 const fits = () => document.documentElement.scrollHeight <= innerHeight + 2
 
 export function openTouch() {

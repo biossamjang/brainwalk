@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Goods } from '../../components/Goods'
-import { Picture, josa } from '../../components/ui'
+import { Picture, josa, rows } from '../../components/ui'
 import { PATHS } from '../../services/assets'
 import { initials, makeInitial, type InitialProblem, type OldInitialProblem } from '../initials'
 import type { GameDef, ViewProps } from '../registry'
@@ -22,9 +22,9 @@ function View({ problem: p, state: s, phase, paused, set, submit, useHelp, say }
     {play && p.type === 'choose' && <><p className="ask small">초성에 맞는 낱말을 고르세요.</p>
       <div className="choices">{p.choices.map(c => <button key={c} onClick={() => submit(c === p.word, s)}>{c}</button>)}</div></>}
     {play && p.type === 'build' && <><p className="ask small">글자를 차례로 눌러 낱말을 만드세요.</p>
-      <div className="tiles">{p.tiles.map((c, i) => <button key={i} disabled={full || s.picked.includes(i)} onClick={() => set({ ...s, picked: [...s.picked, i] })}>{c}</button>)}</div>
-      <div className="two"><button className="secondary" disabled={!s.picked.length} onClick={() => set({ ...s, picked: s.picked.slice(0, -1) })}>하나 지우기</button><button className="primary" disabled={!full} onClick={() => submit(typed.join('') === p.word, s)}>다 됐어요</button></div></>}
-    {play && !s.help && <button className="secondary" onClick={() => useHelp({ ...s, help: true })}>첫 글자 보기</button>}
+      <div className="tiles" style={rows(p.tiles.length / 4)}>{p.tiles.map((c, i) => <button key={i} disabled={full || s.picked.includes(i)} onClick={() => set({ ...s, picked: [...s.picked, i] })}>{c}</button>)}</div>
+      <div className={`acts ${s.help ? '' : 'three'}`}>{!s.help && <button className="secondary" onClick={() => useHelp({ ...s, help: true })}>첫 글자 보기</button>}<button className="secondary" disabled={!s.picked.length} onClick={() => set({ ...s, picked: s.picked.slice(0, -1) })}>하나 지우기</button><button className="primary" disabled={!full} onClick={() => submit(typed.join('') === p.word, s)}>다 됐어요</button></div></>}
+    {play && p.type === 'choose' && !s.help && <button className="secondary" onClick={() => useHelp({ ...s, help: true })}>첫 글자 보기</button>}
   </>
 }
 export const initialGame: GameDef<InitialProblem | OldInitialProblem, S> = {

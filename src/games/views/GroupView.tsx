@@ -68,10 +68,8 @@ function View({ problem: p, state, phase, paused, set, submit, useHelp }: ViewPr
       <button className="name" disabled={!s.picked} aria-label={s.picked ? `${s.picked}, ${g.name}에 넣기` : g.name}>{g.name}</button>
       <div className="in">{Object.keys(s.at).filter(w => s.at[w] === i).map(w => word(w, i))}</div></div>)}</div>
     <div {...place(TRAY, 'tray')}>{tray.map(w => word(w, TRAY))}</div>
-    <p className="tell" role="status">{s.note || (extras.length ? '맞는 곳이 없는 낱말은 아래에 그대로 두세요.' : '')}</p>
-    <button className="primary" disabled={!ready} onClick={check}>다 했어요</button>
-    {s.sure.length < p.words.length - extras.length && <button className="secondary" onClick={tell}>하나 알려 주기</button>}
-    {s.helped && <button className="secondary" onClick={() => submit(false, s)}>풀이 보기</button>}
+    <p className="tell" role="status">{s.note || (extras.length ? '맞는 곳이 없는 낱말은 남겨 두세요.' : '')}</p>
+    <div className={`acts ${s.helped ? 'three' : ''}`}>{s.helped && <button className="secondary" onClick={() => submit(false, s)}>풀이 보기</button>}<button className="secondary" disabled={s.sure.length >= p.words.length - extras.length} onClick={tell}>하나 알려 주기</button><button className="primary" disabled={!ready} onClick={check}>다 했어요</button></div>
   </>
 }
 export const groupGame: GameDef<GroupProblem, S> = {
