@@ -40,7 +40,7 @@ function Pouring({ f, at, s, W, end }: { f: Flow; at: Pt[]; s: Shape; W: number;
   useEffect(() => {
     const [a, b] = [at[f.m[0]]!, at[f.m[1]]!], dir = b[0] > W / 2 ? 1 : -1, pivot: Pt = [dir * s.w / 2, 0], sum = (l: Layer[]) => l.reduce((n, x) => n + x.v, 0), v0 = sum(f.from), v1 = v0 - f.n
     // 병 입술을 받는 병 입구의 조금 위에 둔다
-    const goal: Pt = [b[0] - pivot[0] - dir * s.w * .12, b[1] - 13], T = [230, 170 + 95 * f.n, 210], ease = (t: number) => t * t * (3 - 2 * t), a0 = tiltFor(s, v0), a1 = tiltFor(s, v1)
+    const goal: Pt = [b[0] - pivot[0] - dir * s.w * .12, b[1] - 13], T = [170, 130 + 75 * f.n, 160], ease = (t: number) => t * t * (3 - 2 * t), a0 = tiltFor(s, v0), a1 = tiltFor(s, v1)
     let id = 0; const t0 = performance.now()
     const cut = (l: Layer[], n: number) => { const out = l.map(x => ({ ...x })); for (let i = out.length - 1; i >= 0 && n > 0; i--) { const d = Math.min(n, out[i]!.v); out[i]!.v -= d; n -= d } return out }
     const add = (l: Layer[], n: number) => { const out = [...l]; for (; n > 0; n -= 1) out.push({ c: f.c, v: Math.min(1, n) }); return out }
@@ -68,9 +68,9 @@ function View({ problem: p, state: s, phase, set, submit, pause }: ViewProps<Wat
   const go = (m: Move, note = '', plan: Move[] = [], helps = s.helps) => {
     const now = pour(s.now, m), k = amount(s.now, m), done = full(now[m[1]]!), a = s.now[m[0]]!, veil = s.veil.length ? veilOf(now, s.veil) : []
     if (still()) sfx(done ? 'match' : 'pour')
-    else { setFlows(l => [...l.filter(f => !f.m.some(i => m.includes(i))), { key: ++count.current, m, from: layersOf(a, s.veil[m[0]]), to: layersOf(s.now[m[1]]!, s.veil[m[1]]), n: k, c: a.at(-1)!, done }]); setTimeout(() => sfx('pour'), 200) }
+    else { setFlows(l => [...l.filter(f => !f.m.some(i => m.includes(i))), { key: ++count.current, m, from: layersOf(a, s.veil[m[0]]), to: layersOf(s.now[m[1]]!, s.veil[m[1]]), n: k, c: a.at(-1)!, done }]); setTimeout(() => sfx('pour'), 140) }
     const next: S = { ...s, now, veil, past: [...s.past, s.now], picked: -1, plan, note, helps }
-    if (solved(now)) { setTimeout(() => sfx('win'), 900); return submit(true, next) }
+    if (solved(now)) { setTimeout(() => sfx('win'), 700); return submit(true, next) }
     set(next)
   }
   const tap = (i: number) => {

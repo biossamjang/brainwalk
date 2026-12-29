@@ -1,4 +1,5 @@
 import { audioContext } from './music'
+import { buzz } from './touch'
 /** 짧은 효과음. 음원 파일 없이 그 자리에서 만든다. */
 type Sound = 'tap' | 'match' | 'blocked' | 'shuffle' | 'win' | 'pick' | 'pour'
 let on = true
@@ -26,6 +27,8 @@ function water(c: AudioContext) {
   for (let i = 0; i < 8; i++) note(c, .02 + i * .048 + Math.random() * .015, 380 + i * 55 + Math.random() * 120, .06, .07)
 }
 export function sfx(s: Sound) {
+  // 누르는 순간의 진동은 touch.ts가 맡고, 여기서는 결과만 알린다
+  if (s === 'match' || s === 'blocked' || s === 'win') buzz(s)
   const c = on ? audioContext() : undefined
   if (!c) return
   try {
