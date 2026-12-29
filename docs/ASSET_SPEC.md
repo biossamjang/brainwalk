@@ -2,7 +2,7 @@
 
 [디자인 기준](DESIGN_SYSTEM.md) · [처음으로](../README.md)
 
-배포 이미지 122개의 규격이다. 제작 내역은 [이미지 상태](ASSET_STATUS.md)를, 작업별 진행 상태는 [이미지 요청](ASSET_REQUEST.md)을 참조한다.
+배포 이미지 124개의 규격이다. 제작 내역은 [이미지 상태](ASSET_STATUS.md)를, 작업별 진행 상태는 [이미지 요청](ASSET_REQUEST.md)을 참조한다.
 
 ## 규칙
 
@@ -16,6 +16,7 @@
 | 경로 | 규격 | 용도와 대체 표시 |
 |---|---|---|
 | backgrounds/bg_home.webp | 1080×1920 | 상단에 산과 길을 배치한다. 없으면 종이색을 쓴다. |
+| backgrounds/bg_market.webp, bg_mahjong.webp | 1080×1920 | 타일 매치와 마작의 배경. 천막의 끝이 그림 높이의 15% 부근에 있어야 한다. 앱이 나무판을 조금 어둡게 덮는다. 없으면 바탕색만 보인다. |
 | characters/sandeul_{default,happy,cheer}.webp | 768×768 투명 | 기본·완료·응원 표정. 없으면 안내문만 표시한다. |
 | icons/game_01.webp ~ game_11.webp, game_13.webp, game_14.webp | 512×512 | G01~G11, G13, G14. 이름이 있는 버튼을 유지한다. |
 | icons/{home,games,map,stats,settings}.svg | viewBox 0 0 24 24 | 하단 메뉴. 글자 라벨을 항상 표시한다. |

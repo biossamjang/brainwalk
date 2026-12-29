@@ -5,6 +5,8 @@ export const assetUrl = (path: string) => `${import.meta.env.BASE_URL}assets/${p
 const two = (n: number) => String(n).padStart(2, '0')
 export const PATHS = {
   home: 'backgrounds/bg_home.webp',
+  /** 판을 골라 하는 게임의 배경. 없으면 CSS 바탕색만 보인다. */
+  board: (name: 'market' | 'mahjong') => `backgrounds/bg_${name}.webp`,
   sandeul: (mood: 'default' | 'happy' | 'cheer') => `characters/sandeul_${mood}.webp`,
   game: (id: string) => `icons/game_${id.slice(1)}.webp`,
   menu: (name: 'home' | 'games' | 'map' | 'stats' | 'settings') => `icons/${name}.svg`,
@@ -17,7 +19,7 @@ export const PATHS = {
 }
 /** 앱에 필요한 전체 목록과 규격. npm run assets와 시험에서 쓴다. */
 export const REQUIRED: [path: string, width: number, height: number][] = [
-  [PATHS.home, 1080, 1920],
+  [PATHS.home, 1080, 1920], [PATHS.board('market'), 1080, 1920], [PATHS.board('mahjong'), 1080, 1920],
   ...(['default', 'happy', 'cheer'] as const).map(m => [PATHS.sandeul(m), 768, 768] as [string, number, number]),
   ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14].map(n => [PATHS.game(`G${two(n)}`), 512, 512] as [string, number, number]),
   ...(['home', 'games', 'map', 'stats', 'settings'] as const).map(m => [PATHS.menu(m), 24, 24] as [string, number, number]),
@@ -31,5 +33,4 @@ export const REQUIRED: [path: string, width: number, height: number][] = [
 ]
 /** docs/ASSET_REQUEST.md에 요청한 그림. 아직 없어도 되고, 들어오면 규격을 검사한다. 앱에서 쓰기 시작하면 REQUIRED로 옮긴다. */
 export const REQUESTED: [path: string, width: number, height: number][] = [
-  ['backgrounds/bg_market.webp', 1080, 1920], ['backgrounds/bg_mahjong.webp', 1080, 1920],
 ]
