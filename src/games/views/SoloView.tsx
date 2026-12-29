@@ -20,10 +20,10 @@ const Pip = ({ s, className }: { s: number; className?: string }) => <svg classN
 interface S { t: Table; past: string[]; helps: number; count: number }
 const begin = (p: CardsProblem): S => ({ t: dealOut(p.deck), past: [], helps: 0, count: 0 })
 
-interface CardProps { c: number; x: number; y: number; z: number; w: number; h: number; up: boolean; state: string; label: string; deal?: string }
-const Card = memo(function Card({ c, x, y, z, w, h, up, state, label, deal }: CardProps) {
+interface CardProps { c: number; x: number; y: number; /** 기울기(도) */ r?: number; z: number; w: number; h: number; up: boolean; state: string; label: string; deal?: string }
+const Card = memo(function Card({ c, x, y, r: tilt = 0, z, w, h, up, state, label, deal }: CardProps) {
   const s = suitOf(c), r = rankOf(c)
-  return <button className={`pcard ${state} ${up ? (isRed(c) ? 'red' : 'ink') : 'down'}`} data-c={c} tabIndex={up ? 0 : -1} aria-hidden={up ? undefined : true} aria-label={label} style={{ width: w, height: h, zIndex: z, transform: `translate(${x}px, ${y}px)`, '--w': `${w}px`, ...(deal && { '--deal': deal }) } as CSSProperties}>
+  return <button className={`pcard ${state} ${up ? (isRed(c) ? 'red' : 'ink') : 'down'}`} data-c={c} tabIndex={up ? 0 : -1} aria-hidden={up ? undefined : true} aria-label={label} style={{ width: w, height: h, zIndex: z, transform: `translate(${x}px, ${y}px) rotate(${tilt}deg)`, '--w': `${w}px`, ...(deal && { '--deal': deal }) } as CSSProperties}>
     <span className="cardback" />{up && <span className="face"><b>{RANK[r]}</b><Pip s={s} className="corner" />{r > 9 ? <svg className="court" viewBox="0 0 24 24" aria-hidden="true"><path d={COURT[r - 10]} /><path transform="translate(7.400 9.500) scale(.38)" d={PIP[s]} /></svg> : <Pip s={s} className="big" />}</span>}
   </button>
 })
@@ -40,10 +40,13 @@ function View({ problem: p, state: s, phase, set, submit, pause }: ViewProps<Car
   // 자리 재기: 일곱 줄이 폭을 채우고, 카드가 많이 쌓인 줄은 간격을 좁혀 화면 안에 둔다
   const g = W > 480 ? 9 : 4, w = Math.min(76, (W - 12 - 6 * g) / 7), h = Math.min(w * 1.42, H * .24), left = (W - 7 * w - 6 * g) / 2, colX = (i: number) => left + i * (w + g), top = 6, y0 = top + h + 12
   const at = useMemo(() => {
-    const m = new Map<number, { x: number; y: number; z: number; up: boolean; from: number; n: number }>(), low = Math.max(5, h * .15)
+    const m = new Map<number, { x: number; y: number; r?: number; z: number; up: boolean; from: number; n: number }>(), low = Math.max(5, h * .15)
     t.cols.forEach((col, i) => { const shut = t.shut[i]!, open = col.length - shut, gap = Math.min(h * .48, (H - y0 - h - shut * low - 8) / Math.max(1, open - 1)); col.forEach((c, k) => m.set(c, { x: colX(i), y: y0 + Math.min(k, shut) * low + Math.max(0, k - shut) * gap, z: 20 + k, up: k >= shut, from: i, n: col.length - k })) })
     const fan = Math.min(p.draw, t.pos)
-    t.deck.forEach((c, k) => { const up = k < t.pos, i = k - (t.pos - fan); m.set(c, up ? { x: colX(5) - (fan - 1 - Math.max(0, i)) * w * .42, y: top, z: 20 + k, up, from: WASTE, n: k === t.pos - 1 ? 1 : 0 } : { x: colX(6), y: top, z: 60 - k, up, from: -1, n: 0 }) })
+    t.deck.forEach((c, k) => { const up = k < t.pos, i = k - (t.pos - fan), side = k % 2 ? 1 : -1, big = p.draw === 1
+      // 넘긴 카드는 손으로 놓은 것처럼 조금씩 어긋나게 쌓는다. 맨 위 네 장만 보이면 되므로 그 밑은 반듯하게 둔다.
+      const loose = up && k >= t.pos - 4 ? { r: side * (big ? 2.2 + (c * 7 % 5) * .55 : 1 + (c * 7 % 3) * .4), dx: side * (big ? 1 + c % 3 * .7 : 0) - (big ? 3 : 1), dy: (c * 5 % 4) - 1 } : { r: 0, dx: up && big ? -3 : 0, dy: 0 }
+      m.set(c, up ? { x: colX(5) - (fan - 1 - Math.max(0, i)) * w * .42 + loose.dx, y: top + loose.dy, r: loose.r, z: 20 + k, up, from: WASTE, n: k === t.pos - 1 ? 1 : 0 } : { x: colX(6), y: top, z: 60 - k, up, from: -1, n: 0 }) })
     t.home.forEach((n, i) => { for (let r = 0; r < n; r++) m.set(i * 13 + r, { x: colX(i), y: top, z: 20 + r, up: true, from: HOME + i, n: r === n - 1 ? 1 : 0 }) })
     return m
   }, [t, W, H, p.draw])
@@ -159,7 +162,7 @@ function View({ problem: p, state: s, phase, set, submit, pause }: ViewProps<Car
       {/* 그리는 순서가 바뀌면 브라우저가 움직임을 끊으므로 늘 카드 번호 순서로 그린다 */}
       {Array.from({ length: 52 }, (_, c) => {
         const a = at.get(c)!, d = drag.includes(c), aim = hint && (hint.cards.includes(c) || (hint.to !== undefined && hint.to >= 0 && ((hint.to < WASTE && t.cols[hint.to]!.at(-1) === c) || (hint.to >= HOME && hint.to !== STOCK && a.from === hint.to && a.n === 1))))
-        return <Card key={c} c={c} w={w} h={h} x={a.x} y={a.y} z={a.z + (d || air.get(c)?.startsWith('go') ? 500 : 0)} up={a.up} state={`${d ? 'held' : ''} ${air.get(c) ?? ''} ${shake.includes(c) ? 'shake' : ''} ${aim ? 'aim' : ''} ${a.from === -1 ? (c === t.deck[t.pos] ? '' : 'flat') : a.from === WASTE && a.z < 17 + t.pos ? 'flat' : ''} ${fresh.current && a.from < WASTE && a.from >= 0 ? 'fresh' : ''}`}
+        return <Card key={c} c={c} w={w} h={h} x={a.x} y={a.y} r={a.r} z={a.z + (d || air.get(c)?.startsWith('go') ? 500 : 0)} up={a.up} state={`${d ? 'held' : ''} ${air.get(c) ?? ''} ${shake.includes(c) ? 'shake' : ''} ${aim ? 'aim' : ''} ${a.from === -1 ? (c === t.deck[t.pos] ? '' : 'flat') : a.from === WASTE && a.z < 16 + t.pos ? 'flat' : ''} ${fresh.current && a.from < WASTE && a.from >= 0 ? 'fresh' : ''}`}
           deal={fresh.current && a.from >= 0 && a.from < WASTE ? `${(a.z - 20) * 70 + a.from * 34}ms` : undefined} label={!a.up ? '뒤집힌 카드' : `${nameOf(c)}, ${a.from < WASTE ? `${a.from + 1}번 줄` : a.from === WASTE ? '넘긴 카드' : '올린 카드'}`} />
       })}
       {hint && <p className="toast" role="status">{hint.text}{hint.to === -1 && <button onClick={rewind}>풀 수 있는 곳까지 되돌리기</button>}</p>}
