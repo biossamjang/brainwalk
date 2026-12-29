@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { GameId, PlayMode, Reward, Session, Settings } from '../types'
-import { defOf } from '../games/registry'
+import { defOf, wonKey, wonOf } from '../games/registry'
 import * as P from './player'
 import { hush, speak } from './speech'
 
@@ -19,7 +19,9 @@ interface App extends Partial<P.Snapshot> {
   freeLevels: Record<string, number>
   updateApp?: () => void
   load(): Promise<void>
-  go(p: Page): void
+  /** 판 고르기 화면을 보여 줄 게임 */
+  boardGame: GameId
+  go(p: Page, game?: GameId): void
   walk(): Promise<void>
   play(mode: PlayMode, gameId: GameId, level?: number, gameMode?: string): Promise<void>
   begin(): void
@@ -48,9 +50,9 @@ export const useApp = create<App>((set, get) => {
   /** 조작 도중의 저장. 실패해도 계속할 수 있게 하되 안내한다. */
   const keep = (session: Session) => { set({ session }); P.saveSession(session).then(() => { if (get().retry && !get().busy) set({ retry: undefined }) }, () => set({ retry: () => keep(get().session ?? session) })) }
   return {
-    page: 'home', intro: false, busy: false, freeLevels: {},
+    page: 'home', intro: false, busy: false, freeLevels: {}, boardGame: 'G11',
     load: async () => { try { set({ ...(await P.loadSnapshot()), fatal: undefined }) } catch (e) { console.error(e); set({ fatal: '이 브라우저에서는 기록을 저장할 수 없어요. 시크릿 창이라면 일반 창에서 열어 주세요.' }) } },
-    go: page => { hush(); set({ page, session: undefined, outcome: undefined }); scrollTo(0, 0); void get().load() },
+    go: (page, game) => { hush(); set({ ...(game && { boardGame: game }), page, session: undefined, outcome: undefined }); scrollTo(0, 0); void get().load() },
     walk: async () => {
       await get().load()
       const { settings, resume, games = [], done = [] } = get()
@@ -61,17 +63,17 @@ export const useApp = create<App>((set, get) => {
       if (next) await get().play('day', next)
       else get().go('home')
     },
-    play: async (mode, gameId, level, gameMode) => safely(async () => { const session = await P.newSession(get().settings!.userId, mode, gameId, level, gameMode); await P.saveSession(session); scrollTo(0, 0); return { session, page: 'play', intro: !defOf(gameId).stages, outcome: undefined } }),
+    play: async (mode, gameId, level, gameMode) => safely(async () => { const session = await P.newSession(get().settings!.userId, mode, gameId, level, gameMode); await P.saveSession(session); scrollTo(0, 0); return { session, page: 'play', intro: !defOf(gameId).board, outcome: undefined } }),
     begin: () => { startedAt = Date.now(); set({ intro: false }) },
     setView: view => keep(run({ view })),
     submit: (ok, view, finished = false) => void safely(async () => {
       const s = get().session!, first = s.run.tries === 0
       const phase = ok || finished ? 'solved' : first ? 'hint' : 'solution'
       let session = run({ view, phase, tries: s.run.tries + 1 })
-      if (ok && defOf(s.gameId).stages) {
-        const old = get().settings!, settings = { ...old, mahjong: [...new Set([...old.mahjong, s.run.level])] }
+      if (ok && defOf(s.gameId).board) {
+        const old = get().settings!, settings = { ...old, [wonKey(s.gameId)]: [...new Set([...wonOf(old, s.gameId), s.run.level])] }
         session = { ...session, done: true }; await P.saveSettings(settings); await P.saveSession(session)
-        return { session, settings, kept: undefined }
+        return { session, settings, kept: (get().kept ?? []).filter(k => k.gameId !== s.gameId) }
       }
       if (first) session = await P.recordFirstTry(session, ok, false, Date.now() - startedAt, get().settings!.fixLevel)
       else await P.saveSession(session)
@@ -109,7 +111,7 @@ export const useApp = create<App>((set, get) => {
       hush(); scrollTo(0, 0)
       return { ...snap, resume: snap.resume, session: undefined, page: 'result', outcome: { session: s, rewards, km: snap.km } }
     }),
-    leave: async () => { const s = get().session; get().go(s?.mode !== 'free' ? 'home' : defOf(s.gameId).stages ? 'stages' : 'free') },
+    leave: async () => { const s = get().session; if (s?.mode === 'free' && defOf(s.gameId).board) get().go('stages', s.gameId); else get().go(s?.mode === 'free' ? 'free' : 'home') },
     pick: two => void safely(() => P.pickSunday(get().settings!, two)),
     change: patch => void safely(async () => { const settings = { ...get().settings!, ...patch }; await P.saveSettings(settings); return { settings } }),
   }

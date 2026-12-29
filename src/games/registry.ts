@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from 'react'
-import type { GameId, Phase } from '../types'
+import type { GameId, Phase, Settings } from '../types'
 import type { Rng } from '../engine/random'
 import { shopMaxLevel } from './shopping'
 import { gameOf } from './catalog'
@@ -15,6 +15,8 @@ import { initialGame } from './views/InitialView'
 import { groupGame } from './views/GroupView'
 import { waterGame } from './views/WaterView'
 import { mahjongGame } from './views/MahjongView'
+import { trioGame } from './views/TrioView'
+import type { Layout } from './data/mahjong'
 
 export interface ViewProps<P, S> {
   problem: P
@@ -42,8 +44,8 @@ export interface GameDef<P = any, S = any> {
   modes?: Record<string, string>
   how: string | ((mode: string) => string)
   make(level: number, r: Rng, mode: string): P
-  /** 판을 골라 하는 게임의 판 수. 화면을 꽉 채우고, 끝난 뒤의 안내도 View가 맡는다. */
-  stages?: number
+  /** 판을 골라 하는 게임의 배치와 난이도 묶음. 화면을 꽉 채우고, 끝난 뒤의 안내도 View가 맡는다. */
+  board?: { layouts: Layout[]; unit: string; tiers: [name: string, from: number, to: number][] }
   /** 정해 둔 문제 가운데서 내는 게임은 문제의 이름을 돌려준다. 최근에 낸 문제를 피하는 데 쓴다. */
   key?(p: P): string
   start(p: P): S
@@ -53,7 +55,7 @@ export interface GameDef<P = any, S = any> {
   solution(p: P): ReactNode
   View: ComponentType<ViewProps<P, S>>
 }
-const DEFS: Partial<Record<GameId, GameDef>> = { G01: pathGame, G02: shopGame, G03: changeGame, G04: cardGame, G05: flagGame, G06: glanceGame, G07: sequenceGame, G08: proverbGame, G09: initialGame, G13: groupGame, G10: waterGame, G11: mahjongGame }
+const DEFS: Partial<Record<GameId, GameDef>> = { G01: pathGame, G02: shopGame, G03: changeGame, G04: cardGame, G05: flagGame, G06: glanceGame, G07: sequenceGame, G08: proverbGame, G09: initialGame, G13: groupGame, G10: waterGame, G11: mahjongGame, G14: trioGame }
 export const PLAYABLE = Object.keys(DEFS) as GameId[]
 export const defOf = (id: GameId): GameDef => DEFS[id]!
 export const modesOf = (id: GameId) => Object.keys(defOf(id).modes ?? { base: '' })
@@ -61,3 +63,6 @@ export const modesOf = (id: GameId) => Object.keys(defOf(id).modes ?? { base: ''
 export const nameOf = (id: GameId, mode = 'base') => defOf(id)?.modes?.[mode] ?? gameOf(id).name
 export const howOf = (id: GameId, mode: string) => { const h = defOf(id).how; return typeof h === 'string' ? h : h(mode) }
 export const maxLevelOf = (id: GameId) => (id === 'G02' ? shopMaxLevel() : gameOf(id).maxLevel)
+/** 다 푼 판의 번호를 담는 설정 항목 */
+export const wonKey = (id: GameId): 'mahjong' | 'trio' => (id === 'G14' ? 'trio' : 'mahjong')
+export const wonOf = (s: Settings, id: GameId) => s[wonKey(id)]
