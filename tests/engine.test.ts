@@ -14,7 +14,7 @@ import { WATERS, amount, full, makeWater, pour, solve, solved, veilOf } from '..
 import { areaOf, below, shapeOf, surface, tiltFor, turn } from '../src/games/tube'
 import { GAMES, KINDS } from '../src/games/catalog'
 import { PROVERBS } from '../src/games/data/proverbs'
-import { LONG_WORDS, SHORT_WORDS } from '../src/games/data/words'
+import { EASY_WORDS, HARD_WORDS, LONG_WORDS, SHORT_WORDS } from '../src/games/data/words'
 import { INITIAL_LEVELS, initials, makeInitial } from '../src/games/initials'
 import { PROVERB_LEVELS, fullProverb, makeProverb } from '../src/games/proverb'
 import { unseen } from '../src/services/recent'
@@ -219,9 +219,10 @@ describe('속담 완성', () => {
 describe('초성 낱말', () => {
   it('초성을 바르게 뽑는다', () => { expect(initials('사과').join('')).toBe('ㅅㄱ'); expect(initials('딸기').join('')).toBe('ㄸㄱ'); expect(initials('옥수수').join('')).toBe('ㅇㅅㅅ') })
   it('설명에 답이 없고 같은 낱말이 두 번 나오지 않는다', () => {
-    const all = [...SHORT_WORDS, ...LONG_WORDS]; expect(new Set(all.map(w => w.word)).size).toBe(all.length)
+    const all = [...EASY_WORDS, ...SHORT_WORDS, ...LONG_WORDS, ...HARD_WORDS]; expect(new Set(all.map(w => w.word)).size).toBe(all.length)
     all.forEach(w => { expect(w.clue, w.word).toBeTruthy(); expect(w.clue).not.toContain(w.word) })
-    SHORT_WORDS.forEach(w => expect(w.word.length, w.word).toBe(2)); LONG_WORDS.forEach(w => expect(w.word.length).toBeGreaterThanOrEqual(3))
+    ;[EASY_WORDS, SHORT_WORDS].forEach(x => { expect(x.length).toBeGreaterThanOrEqual(90); x.forEach(w => expect(w.word.length, w.word).toBe(2)) })
+    ;[LONG_WORDS, HARD_WORDS].forEach(x => { expect(x.length).toBeGreaterThanOrEqual(90); x.forEach(w => { expect(w.word.length, w.word).toBeGreaterThanOrEqual(3); expect(w.word.length, w.word).toBeLessThanOrEqual(5) }) })
   })
   it('모든 단계가 글자판이고, 초성만으로는 고를 수 없다', () => { for (let l = 1; l <= 5; l++) for (let s = 0; s < 400; s++) {
     const p = makeInitial(l, seeded(s)), left = [...p.tiles]
