@@ -140,6 +140,9 @@ section { display: grid; gap: var(--bw-gap); } .album { display: grid; gap: 16px
 .G14.stagegame { background: linear-gradient(#bd8650, #a87240); }
 /* 배경 그림. 천막의 끝(그림 너비의 27%)이 늘 제목 줄 바로 아래로 조금 내려오게 놓는다. */
 .stagegame { position: relative; isolation: isolate; } .gamebg { position: absolute; inset: 0; z-index: -1; overflow: hidden; container-type: size; } .gamebg img { position: absolute; display: block; max-width: none; }
+.gamebg.bg-water img { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+/* 아래 구름 무늬가 단추에 가리지 않게 단추 위까지만 그린다. 나머지는 같은 색 바탕이다. */
+.gamebg.bg-cards img { left: 0; top: 0; width: 100%; height: calc(100% - 66px); object-fit: cover; object-position: 50% 100%; }
 .gamebg.bg-mahjong img { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
 .gamebg.bg-market img { --s: max(100cqw, (100cqh - 78px) / 1.5); width: var(--s); height: auto; left: calc((100cqw - var(--s)) / 2); top: calc(78px - var(--s) * .27); }
 .gamebg.bg-market::after { content: ''; position: absolute; inset: 52px 0 0; background: #c48d5c; mix-blend-mode: multiply; }
@@ -163,7 +166,7 @@ section { display: grid; gap: var(--bw-gap); } .album { display: grid; gap: 16px
 .kinds { grid-template-columns: repeat(4, 1fr); gap: 6px; } .kinds button { padding: 4px 0; font-size: 1.15rem; white-space: nowrap; } .big .kinds { grid-template-columns: 1fr 1fr; }
 
 /* 색 물 나누기 */
-.G10.stagegame { background: radial-gradient(ellipse at 50% 30%, #3c6795, #234468 60%, #162d49); } .G10 .playbar { background: #13263d; } .G10 .playbar button { background: #234468; border-color: #6d93bb; } .G10 .tools button { border-color: #7fa3c9; background: linear-gradient(#35608d, #244668); } .G10 .tools button:disabled { opacity: .55; }
+.G10.stagegame { background: linear-gradient(#162a55, #0f1c42); } .G10 .playbar { background: #13263d; } .G10 .playbar button { background: #234468; border-color: #6d93bb; } .G10 .tools button { border-color: #7fa3c9; background: linear-gradient(#35608d, #244668); } .G10 .tools button:disabled { opacity: .55; }
 .water { flex: 1; min-height: 0; display: flex; flex-direction: column; color: #fff; } .say { margin: 0; padding: 5px 8px 0; text-align: center; font-size: 1.1rem; line-height: 1.3; min-height: 1.6em; font-weight: 700; }
 .tube { position: absolute; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 16px; background: none; color: #fff; transition: transform .14s; } .tube:disabled { opacity: 1; } .tube svg { position: absolute; left: 50%; transform: translateX(-50%); overflow: visible; }
 .tube.up { transform: translateY(-14px); } .tube.shake { animation: shake .32s; }
@@ -207,9 +210,9 @@ button { transition: transform .08s, filter .08s; } button:active:not(:disabled)
 @media (max-height: 580px) { .playing .box { min-height: 72px; } .playing .box .name { min-height: 26px; } .playing .acts button { min-height: 50px; } }
 
 /* 솔리테어 */
-.G12.stagegame { background: radial-gradient(ellipse at 50% 30%, #7c3a52, #59263a 60%, #3a1826); } .G12 .playbar { background: #331421; } .G12 .playbar button { background: #59263a; border-color: #b57a90; } .G12 .tools button { border-color: #c58ea2; background: linear-gradient(#83405a, #5f2b40); }
+.G12.stagegame { background: #331030; } .G12 .playbar { background: #331421; } .G12 .playbar button { background: #59263a; border-color: #b57a90; } .G12 .tools button { border-color: #c58ea2; background: linear-gradient(#83405a, #5f2b40); }
 .solo { flex: 1; min-height: 0; display: flex; flex-direction: column; color: #fff; } .solo .felt { touch-action: none; isolation: isolate; user-select: none; -webkit-user-select: none; }
-.spot { position: absolute; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 2px solid #ffffff3d; border-radius: 8px; background: #0000001f; } .spot svg { width: 56%; height: 56%; fill: #ffffff3d; } .stock svg { fill: none; stroke: #ffffffa6; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.spot { position: absolute; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 2px solid #ffffff66; border-radius: 8px; background: #0000001f; } .spot svg { width: 56%; height: 56%; fill: #ffffff66; } .stock svg { fill: none; stroke: #ffffffa6; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .pcard { position: absolute; left: 0; top: 0; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: calc(var(--w) * .13); background: #fff; box-shadow: 0 0 0 1px #0000004d, 0 1px 3px #0005; transition: transform .19s cubic-bezier(.2, .7, .3, 1); touch-action: none; overflow: hidden; } button.pcard:active:not(:disabled):not(.tile):not(.tube):not(.word) { filter: none; }
 .pcard.drag { transition: none; } .pcard.held, .pcard.drag { box-shadow: 0 0 0 2px #ffd75e, 0 8px 16px #0008; } .pcard.aim { box-shadow: 0 0 0 4px #ffd75e, 0 0 14px 4px #ffd75e99; } .spot.aim { border-color: #ffd75e; box-shadow: 0 0 10px #ffd75e; }
 .pcard.shake .face { animation: shake .32s; } .pcard.fresh { animation: appear .22s ease-out backwards; animation-delay: var(--deal); } @keyframes appear { from { opacity: 0; } } .pcard.fresh .face { animation: none; } .pcard.flat { box-shadow: none; }
@@ -219,3 +222,4 @@ button { transition: transform .08s, filter .08s; } button:active:not(:disabled)
 .toast { position: absolute; z-index: 900; left: 50%; bottom: 8px; transform: translateX(-50%); width: max-content; max-width: 94%; margin: 0; padding: 8px 14px; border-radius: 14px; background: #fffdf5; color: var(--bw-ink); font-weight: 700; font-size: 1.1rem; line-height: 1.35; text-align: center; box-shadow: 0 6px 18px #0008; pointer-events: none; } .toast button { display: block; width: 100%; margin-top: 6px; background: var(--bw-primary); color: #fff; pointer-events: auto; }
 .finish { position: absolute; z-index: 950; left: 50%; bottom: 14px; width: 240px; margin-left: -120px; box-shadow: 0 6px 18px #0009; }
 @media (max-width: 350px) { .tools:not(.four) svg { display: none; } .count span + span { display: none; } }
+.G12 .tools button:disabled { opacity: .6; }

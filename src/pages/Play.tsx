@@ -23,7 +23,7 @@ export function Play() {
   const tail = s.mode === 'practice' ? ' 연습' : ''
   const last = s.question + 1 >= s.total
   // 판이 있는 게임은 화면을 꽉 채우고, 끝난 뒤의 안내도 직접 보여 준다
-  if (def.board && !paused) return <div className={`stagegame ${s.gameId}`}>{def.board.bg && <div className={`gamebg bg-${def.board.bg}`} aria-hidden="true"><Picture path={PATHS.board(def.board.bg)} /></div>}<def.View key={s.id + s.run.level + s.updatedAt} problem={run.problem} state={run.view} phase={run.phase} retrying={false} paused={false} noTimeLimit set={a.setView} submit={a.submit} useHelp={a.help} remake={a.remake} say={() => {}} call={() => {}} pause={() => setPaused(true)} /></div>
+  if (def.board && !paused) return <div className={`stagegame ${s.gameId}`}><div className={`gamebg bg-${def.board.bg}`} aria-hidden="true"><Picture path={PATHS.board(def.board.bg)} /></div><def.View key={s.id + s.run.level + s.updatedAt} problem={run.problem} state={run.view} phase={run.phase} retrying={false} paused={false} noTimeLimit set={a.setView} submit={a.submit} useHelp={a.help} remake={a.remake} say={() => {}} call={() => {}} pause={() => setPaused(true)} /></div>
   return <>
     <header className="playbar"><div><h1>{name}{tail}</h1>{!a.intro && !paused && s.total > 1 && <div className="progress"><span>{s.question + 1}/{s.total}</span>{Array.from({ length: s.total }, (_, i) => <i key={i} className={i < s.question ? 'done' : i === s.question ? 'now' : ''} />)}</div>}</div>{!a.intro && !paused && <button onClick={() => setPaused(true)}>일시정지</button>}<button onClick={() => void a.leave()}>나가기</button></header>
     <main className={a.intro || paused ? '' : 'playing'}>

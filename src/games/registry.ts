@@ -1,6 +1,7 @@
 import type { ComponentType, ReactNode } from 'react'
 import type { GameId, Phase, Settings } from '../types'
 import type { Rng } from '../engine/random'
+import type { PATHS } from '../services/assets'
 import { shopMaxLevel } from './shopping'
 import { gameOf } from './catalog'
 import { pathGame } from './views/PathView'
@@ -45,7 +46,7 @@ export interface GameDef<P = any, S = any> {
   how: string | ((mode: string) => string)
   make(level: number, r: Rng, mode: string): P
   /** 판을 골라 하는 게임의 배치와 난이도 묶음. 화면을 꽉 채우고, 끝난 뒤의 안내도 View가 맡는다. */
-  board?: { bg?: 'market' | 'mahjong'; names: string[]; /** 판의 크기를 알리는 말 */ note(n: number): string; Thumb: ComponentType<{ n: number }>; tiers: [name: string, from: number, to: number][] }
+  board?: { bg: Parameters<typeof PATHS.board>[0]; names: string[]; /** 판의 크기를 알리는 말 */ note(n: number): string; Thumb: ComponentType<{ n: number }>; tiers: [name: string, from: number, to: number][] }
   /** 정해 둔 문제 가운데서 내는 게임은 문제의 이름을 돌려준다. 최근에 낸 문제를 피하는 데 쓴다. */
   key?(p: P): string
   start(p: P): S

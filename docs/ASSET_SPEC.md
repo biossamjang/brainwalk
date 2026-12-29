@@ -2,7 +2,7 @@
 
 [디자인 기준](DESIGN_SYSTEM.md) · [처음으로](../README.md)
 
-필수 125개와 신규 배경 2개를 합친 이미지 127개의 규격이다. 제작 내역은 [이미지 상태](ASSET_STATUS.md)를, 작업별 진행 상태는 [이미지 요청](ASSET_REQUEST.md)을 참조한다.
+배포 이미지 127개의 규격이다. 제작 내역은 [이미지 상태](ASSET_STATUS.md)를, 작업별 진행 상태는 [이미지 요청](ASSET_REQUEST.md)을 참조한다.
 
 ## 규칙
 
@@ -16,7 +16,7 @@
 | 경로 | 규격 | 용도와 대체 표시 |
 |---|---|---|
 | backgrounds/bg_home.webp | 1080×1920 | 상단에 산과 길을 배치한다. 없으면 종이색을 쓴다. |
-| backgrounds/bg_cards.webp | 1080×1920 | 솔리테어용 자주색 천. 아래 두 모서리에만 구름 무늬를 둔다. |
+| backgrounds/bg_cards.webp | 1080×1920 | 솔리테어용 자주색 천. 아래 두 모서리에만 구름 무늬를 둔다. 앱은 아래 단추 바로 위까지만 그리고 나머지는 #331030으로 채우므로, 바탕색을 바꾸면 CSS도 함께 고친다. |
 | backgrounds/bg_water.webp | 1080×1920 | 색 물 나누기용 남색 산과 호수. 유리병·선반·글자는 앱에서 그린다. |
 | backgrounds/bg_market.webp, bg_mahjong.webp | 1080×1920 | 타일 매치와 마작의 배경. 천막의 끝이 그림 높이의 15% 부근에 있어야 한다. 앱이 나무판을 조금 어둡게 덮는다. 없으면 바탕색만 보인다. |
 | characters/sandeul_{default,happy,cheer}.webp | 768×768 투명 | 기본·완료·응원 표정. 없으면 안내문만 표시한다. |
